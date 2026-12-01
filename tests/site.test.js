@@ -426,3 +426,28 @@ test("security.txt (RFC 9116) and favicon.ico are served", () => {
   assert.ok(!ign.includes("**/.*"), "the ignore list must not hide .well-known");
   assert.ok(existsSync(path.join(SITE, "favicon.ico")), "site/favicon.ico exists");
 });
+
+test("the glossary page: one entry per id, and every link to /glossary/#id points at an entry that exists", () => {
+  const g = read("site/glossary/index.html");
+  assert.match(g, /<title>Glossary · The Intelligence Company<\/title>/);
+  assert.ok(!/<script>(?!<\/)/.test(g), "no inline script under the CSP");
+  const ids = [...g.matchAll(/<dt id="([a-z0-9-]+)">/g)].map((m) => m[1]);
+  assert.ok(ids.length > 50, "the glossary lists its terms");
+  assert.equal(new Set(ids).size, ids.length, "each term id is used once");
+  const known = new Set(ids);
+  for (const [file, src] of Object.entries({ "index.html": INDEX, "tagging/index.html": read("site/tagging/index.html") })) {
+    for (const m of src.matchAll(/href="\/glossary\/#([^"]+)"/g)) assert.ok(known.has(m[1]), `${file}: /glossary/#${m[1]} has no entry`);
+  }
+  assert.ok(/href="\/glossary\/"/.test(INDEX), "the home page links the glossary");
+  assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
+});
+
+test("the home page opens with plain questions, each leading to the tool that answers it", () => {
+  const hero = INDEX.slice(INDEX.indexOf('class="wrap hero"'), INDEX.indexOf('<aside class="latest"'));
+  const asks = [...hero.matchAll(/<li><a href="(https:\/\/[a-z]+\.theintelligence\.company[^"]*)"[^>]*><span class="ask-q">([^<]+)<\/span>/g)];
+  assert.ok(asks.length >= 5, "at least five questions in the hero");
+  for (const [, , q] of asks) assert.ok(q.trim().endsWith("?"), `reads as a question: ${q}`);
+  assert.ok(/class="[^"]*\bask-more\b/.test(INDEX), "more questions further down");
+  assert.ok(INDEX.indexOf('class="ask-list"') < INDEX.indexOf('id="layers"'), "questions come before the drawing");
+  assert.ok(INDEX.includes('id="products"') && INDEX.includes('id="layers"'), "the tool list and the drawing are still on the page");
+});
