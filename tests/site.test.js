@@ -426,3 +426,18 @@ test("security.txt (RFC 9116) and favicon.ico are served", () => {
   assert.ok(!ign.includes("**/.*"), "the ignore list must not hide .well-known");
   assert.ok(existsSync(path.join(SITE, "favicon.ico")), "site/favicon.ico exists");
 });
+
+test("the glossary page: one entry per id, and every link to /glossary/#id points at an entry that exists", () => {
+  const g = read("site/glossary/index.html");
+  assert.match(g, /<title>Glossary · The Intelligence Company<\/title>/);
+  assert.ok(!/<script>(?!<\/)/.test(g), "no inline script under the CSP");
+  const ids = [...g.matchAll(/<dt id="([a-z0-9-]+)">/g)].map((m) => m[1]);
+  assert.ok(ids.length > 50, "the glossary lists its terms");
+  assert.equal(new Set(ids).size, ids.length, "each term id is used once");
+  const known = new Set(ids);
+  for (const [file, src] of Object.entries({ "index.html": INDEX, "tagging/index.html": read("site/tagging/index.html") })) {
+    for (const m of src.matchAll(/href="\/glossary\/#([^"]+)"/g)) assert.ok(known.has(m[1]), `${file}: /glossary/#${m[1]} has no entry`);
+  }
+  assert.ok(/href="\/glossary\/"/.test(INDEX), "the home page links the glossary");
+  assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
+});

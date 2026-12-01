@@ -168,6 +168,7 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 /* How we work */
 .band { background: var(--band); color: var(--band-ink); margin-top: 72px; padding: 80px 0; }
 .band .section-h { margin-bottom: 48px; }
+.band a { color: var(--band-ink); text-decoration: underline; text-underline-offset: 3px; }
 .standards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 40px; }
 .standards li { border-top: 1px solid var(--band-rule); padding-top: 20px; }
 .num { display: block; font: 400 14px/1 var(--mono); color: var(--mark); margin-bottom: 14px; }
@@ -224,7 +225,7 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .start-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px; margin-bottom: 36px; }
 .start-steps li { border-top: 2px solid var(--mark); padding-top: 16px; }
 .start-steps h3 { font-size: 19px; font-weight: 600; line-height: 1.35; margin-bottom: 6px; }
-.start-steps a, .start-aud a, .tagging-lede a { color: var(--acc); }
+.start-steps a, .start-aud a, .tagging-lede a, .tagging-table th a, .asks a { color: var(--acc); }
 .start-by { margin-bottom: 12px; }
 .start-aud { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px 32px; }
 .start-aud a { display: inline-flex; align-items: center; min-height: 32px; }
@@ -237,3 +238,17 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .tagging-table th, .tagging-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
 .tagging-table thead th { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mut); border-bottom-color: var(--ink); }
 .tagging-table tbody th { font-weight: 600; color: var(--ink); }
+.tagging-table .plain { display: block; font-weight: 400; color: var(--mut); font-size: 14px; margin-top: 4px; }
+
+/* Glossary page */
+.gloss-jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 8px; }
+.gloss-jump a, .gloss-foot a { color: var(--acc); }
+.gloss-jump a { display: inline-flex; align-items: center; min-height: 32px; }
+.gloss { margin: 0; max-width: 52em; }
+.gloss-row { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.gloss dt { font-weight: 600; color: var(--ink); scroll-margin-top: 80px; }
+.gloss dfn { font-style: normal; }
+.gloss dd { margin: 0; }
+.gloss-row:has(dt:target) { box-shadow: inset 3px 0 0 var(--mark); padding-left: 12px; }
+@media (max-width: 640px) { .gloss-row { grid-template-columns: 1fr; } }
+abbr[title], .term[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }

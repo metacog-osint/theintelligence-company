@@ -167,43 +167,43 @@
   var GUIDE = [];
   GROUPS.forEach(function (g) { g.programs.forEach(function (id) { GUIDE.push(P[id]); }); });
 
-  // Cross-layer threads (.th in the SVG, in DOM order t0..t5): how tips move between layers and programs.
+  // Cross-layer threads (.th in the SVG, in DOM order t0..t5): how a sign in one layer points to another.
   var THREADS = {
     t0: {
       name: "Seabed cables to network outages",
       layers: ["land", "cyber", "systems"],
       programs: ["wake", "blackout", "watchfloor", "cop"],
-      line: "An NGA cable-work warning or loitering vessel over a submarine cable corridor (Wake) pairs with a country-level BGP or probing drop (Blackout) and tips Watchfloor's infrastructure indicators."
+      line: "A warning to ships about cable work, or a vessel lingering over an undersea cable route (Wake), lines up with a country's internet becoming unreachable (Blackout), and points Watchfloor to look at infrastructure."
     },
     t1: {
       name: "Contested airspace and navigation",
       layers: ["air", "ems", "human", "systems"],
       programs: ["cordon", "noisefloor", "watchfloor", "cop"],
-      line: "Aircraft losing GPS in the radio spectrum (Noisefloor) and EASA conflict-zone airspace bulletins or embassy departures (Cordon) tip Watchfloor's conflict zones as independent non-news evidence."
+      line: "Aircraft losing GPS (Noisefloor) and EU warnings about airspace near conflict, or embassies sending staff home (Cordon), give Watchfloor's conflict zones evidence that doesn't come from the news."
     },
     t2: {
       name: "Maritime chokepoints and spoofing",
       layers: ["land", "ems", "human", "systems"],
       programs: ["wake", "cordon", "noisefloor", "watchfloor"],
-      line: "Drops in daily chokepoint transits (Wake), NGA maritime hazard warnings (Cordon), and spoofed ship AIS positions (Noisefloor) converge on the same sea lane."
+      line: "Fewer ships passing a chokepoint (Wake), hazard warnings to ships (Cordon) and ships' broadcast positions being faked (Noisefloor) can all turn up on the same sea lane."
     },
     t3: {
       name: "Space weather to spectrum and networks",
       layers: ["space", "ems", "cyber", "human"],
       programs: ["fieldcast", "noisefloor", "blackout", "context"],
-      line: "Geomagnetic and ionospheric storms (FieldCast) degrade HF and satellite links in the spectrum (Noisefloor) and help rule out natural causes before attributing an outage."
+      line: "Solar storms in Earth's magnetic field and upper atmosphere (FieldCast) disturb long-range radio and satellite links (Noisefloor), and help rule out a natural cause before an outage is blamed on anyone."
     },
     t4: {
       name: "Natural hazards and cyber pressure on lifelines",
       layers: ["land", "cyber", "human", "systems"],
       programs: ["elements", "vigil", "watchfloor", "cop"],
-      line: "Severe natural hazards (Elements) and ransomware or exploited-vulnerability campaigns hitting critical sectors (Vigil) meet in COP, where a FEMA Community Lifelines layer is planned."
+      line: "Severe natural hazards (Elements) and ransomware or other attacks on essential services (Vigil) meet in COP, where a layer for the basic services communities depend on (FEMA's Community Lifelines) is planned."
     },
     t5: {
       name: "Ionosphere to GPS receiver",
       layers: ["space", "ems"],
       programs: ["fieldcast", "noisefloor"],
-      line: "Total electron content gradients in the ionosphere (FieldCast) cross directly into GPS receiver integrity in the spectrum (Noisefloor)."
+      line: "Uneven patches in the charged upper atmosphere, the ionosphere (FieldCast), directly throw off how far a GPS receiver can trust its position (Noisefloor)."
     }
   };
 
@@ -398,10 +398,10 @@
   var CLOSE = '<button type="button" class="oe-x" data-close aria-label="Close">×</button>';
   function howHTML() {
     return CLOSE + '<p class="oe-k">How it works</p><ol class="oe-how">' +
-      '<li><span class="oe-n">1</span><span><b>Collect</b>One pipeline per program, on public, licence-checked feeds. Each program reaches every layer its sources touch.</span></li>' +
-      '<li><span class="oe-n">2</span><span><b>Analyze</b>Each layer against its own baseline, then every layer read together in the COP.</span></li>' +
+      '<li><span class="oe-n">1</span><span><b>Collect</b>Each program gathers its own public feeds, each checked for its licence. A program shows up on every layer its sources touch.</span></li>' +
+      '<li><span class="oe-n">2</span><span><b>Analyze</b>Each layer is compared with its own normal level, then every layer is read together on COP.</span></li>' +
       '<li><span class="oe-n">3</span><span><b>Publish</b>Daily pictures, warnings and forecasts, with sources, methods and a public scorecard.</span></li></ol>' +
-      '<p class="oe-sec">Each plate is one layer, registered to the same ground. The left column groups the layers by kind; the right column shows doctrine’s grouping of the same layers. A tag sits on a program’s home layer, and the vertical threads show how tips travel across layers: ' +
+      '<p class="oe-sec">Each plate is one layer, drawn over the same patch of ground. The left column groups the layers by kind; the right column shows how US military doctrine groups the same layers. A tag sits on a program’s home layer, and the vertical threads show how a sign in one layer points to another: ' +
       (phone.matches ? "tap" : "select") + ' any plate, tag or thread to inspect it.</p>';
   }
   function feedList(l) {
