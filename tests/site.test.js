@@ -441,3 +441,13 @@ test("the glossary page: one entry per id, and every link to /glossary/#id point
   assert.ok(/href="\/glossary\/"/.test(INDEX), "the home page links the glossary");
   assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
 });
+
+test("the home page opens with plain questions, each leading to the tool that answers it", () => {
+  const hero = INDEX.slice(INDEX.indexOf('class="wrap hero"'), INDEX.indexOf('<aside class="latest"'));
+  const asks = [...hero.matchAll(/<li><a href="(https:\/\/[a-z]+\.theintelligence\.company[^"]*)"[^>]*><span class="ask-q">([^<]+)<\/span>/g)];
+  assert.ok(asks.length >= 5, "at least five questions in the hero");
+  for (const [, , q] of asks) assert.ok(q.trim().endsWith("?"), `reads as a question: ${q}`);
+  assert.ok(/class="[^"]*\bask-more\b/.test(INDEX), "more questions further down");
+  assert.ok(INDEX.indexOf('class="ask-list"') < INDEX.indexOf('id="layers"'), "questions come before the drawing");
+  assert.ok(INDEX.includes('id="products"') && INDEX.includes('id="layers"'), "the tool list and the drawing are still on the page");
+});
