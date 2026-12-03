@@ -369,3 +369,8 @@ test("a Healthchecks outage never fails the tick", async () => {
   };
   assert.deepEqual(await run({ DISPATCH_TOKEN: "t", HC_PING_URL: "https://hc.example/p" }, at(5), oneJob, fetcher, noSleep), ["o/a"]);
 });
+
+test("Vis's climate run starts once a day, alone at 14:55 UTC", () => {
+  assert.deepEqual(due(JOBS, at(55, 14)).map((j) => `${j.repo} ${j.workflow}`), ["metacog-osint/vis climate.yml"]);
+  assert.equal(JOBS.filter((j) => j.workflow === "climate.yml").length, 1);
+});
