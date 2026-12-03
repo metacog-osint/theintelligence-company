@@ -32,6 +32,36 @@ test("the bar mounts first in <body>, links home, and finds the program from the
   } finally { await t.close(); }
 });
 
+test("v2.5: when <body> opens with a skip link, the bar mounts after it, so the skip link is reached first", async () => {
+  const t = await open({ skip: true });
+  try {
+    const order = await t.page.evaluate(() => [...document.body.children].slice(0, 3).map((e) => e.className));
+    assert.deepEqual(order, ["skip", "tic-house", "tic-house-room"], "skip link, then the bar and its room");
+    await t.page.keyboard.press("Tab");
+    assert.equal(await t.page.evaluate(() => document.activeElement.className), "skip", "the first Tab reaches the skip link");
+    await t.page.keyboard.press("Tab");
+    assert.equal(await t.page.evaluate(() => document.activeElement.className), "tic-house-home", "the next reaches the bar");
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
+test("v2.5.1: a focused skip link styled as the sites style it (top: 8px; z-index: 100) shows whole, below the bar", async () => {
+  const t = await open({ skip: true, skipStyle: true, width: 1440 });
+  try {
+    await t.page.keyboard.press("Tab");
+    const r = await t.page.evaluate(() => {
+      const a = document.activeElement, box = a.getBoundingClientRect();
+      const bar = document.querySelector(".tic-house-in").getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return { cls: a.className, top: box.top, barBottom: bar.bottom, hitIsLink: hit === a };
+    });
+    assert.equal(r.cls, "skip");
+    assert.ok(r.hitIsLink, "the focused skip link is the topmost element at its centre, not the bar");
+    assert.ok(r.top >= r.barBottom, `the link starts at or below the bar's bottom edge (${r.top} vs ${r.barBottom})`);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
 test("the menu lists every program in its group, opens in the same tab, and starts on the current program", async () => {
   const t = await open();
   try {

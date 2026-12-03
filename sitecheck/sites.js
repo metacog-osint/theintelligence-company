@@ -1,7 +1,7 @@
 // The pages sitecheck opens: the hub and every program in the house bar (site/shared/tic-nav.js PROGRAMS; a test
-// keeps the two in step). A page says what it must draw in its own markup: any element with `data-sitecheck="<CSS
-// selector>"` (put it in the page's static HTML, e.g. on <html>), and the check waits for that selector. `expect` is
-// the fallback for a page that does not carry the attribute yet: a selector the page must show once it has drawn,
+// keeps the two in step). A page can also say what it must draw in its own markup: an element in its static HTML with
+// `data-sitecheck="<CSS selector>"`, and the check waits for that selector too. `draws: true` marks a site whose page
+// must carry the attribute, so a page that drops it fails. `expect` is a selector the page must show once it has drawn,
 // read from a headless Edge run of every site on 17 Nov 2026: the map's container where the page has one. Every page must also mount the house
 // bar (.tic-house), which proves its scripts ran. Orbit's home page draws a Cesium globe since orbit-2.24 (21 Nov
 // 2026; the MapLibre launch map moved to /launches), so its selector is the globe's canvas, as satmap.js mounts it.
@@ -24,7 +24,7 @@ export const SITES = [
   { id: "elements", url: "https://elements.theintelligence.company/", expect: ".leaflet-container" },
   { id: "wake", url: "https://wake.theintelligence.company/" },
   { id: "deaddrop", url: "https://deaddrop.theintelligence.company/" },
-  // Other work on the domain, not suite programs (Tom, 24 Nov 2026): still checked and still in the totals and the
+  // Other work on the domain, not suite programs (24 Nov 2026): still checked and still in the totals and the
   // Healthchecks ping, but listed apart, under other_work, so the run record does not present them as programs.
   { id: "propertycast", url: "https://propertycast.theintelligence.company/", expect: "canvas", group: "other" },
   { id: "activation", url: "https://activation.theintelligence.company/", group: "other" },
