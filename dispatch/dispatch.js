@@ -24,6 +24,10 @@ export const JOBS = [
   // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo (8 Nov 2026). Its own cron (08:53 and 20:53)
   // is the fallback; its gate skips a scheduled run within 6 hours of a successful build.
   { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [25], hours: [8, 20] },
+  // Vis's climate cache once a day: each run fills a few forecast points for the location pop-up, so a missed day
+  // delays them all. 14:55 UTC is free at that hour (14:10, the workflow's own cron and fallback, is Cordon's).
+  // The workflow resumes from its cache, so a second start only fills a few more points.
+  { repo: "metacog-osint/vis", workflow: "climate.yml", ref: "main", minutes: [55], hours: [14] },
   // Blackout every four hours (12 Nov 2026). Private repo: 6 one-job runs a day is about 180 Actions minutes a month.
   // Its own cron (every 6 h) is the fallback.
   { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [45], hours: [1, 5, 9, 13, 17, 21] },
