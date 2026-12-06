@@ -1,0 +1,59 @@
+name: hub-deploy
+# Tests the home page (site/) and deploys it to Firebase Hosting, target "hub" only, when master changes. Nothing else
+# in firebase.json is deployed, and pull requests never deploy (site-checks.yml tests them).
+# Repo secret, set by the owner:
+#   FIREBASE_SERVICE_ACCOUNT_CONTEXT_484804   JSON key of a service account with the Firebase Hosting Admin role on
+#                                             project context-484804, and no other role
+# Until the secret exists, each run says so and deploys nothing; the hub can still be deployed by hand with
+# `firebase deploy --only hosting:hub`.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ["site/**", "firebase.json", ".firebaserc", ".github/workflows/hub-deploy.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: hub-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CONTEXT_484804 != '' }}
+    steps:
+      - name: Skip until the secret is set
+        if: env.HAS_SECRET != 'true'
+        run: echo "::warning::Not deployed. Set FIREBASE_SERVICE_ACCOUNT_CONTEXT_484804 first (see the top of this file)."
+      - uses: actions/checkout@v7
+        if: env.HAS_SECRET == 'true'
+      - uses: actions/setup-node@v7
+        if: env.HAS_SECRET == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      # The same checks as site-checks.yml, so a red test never goes live.
+      - name: Install test dependencies
+        if: env.HAS_SECRET == 'true'
+        working-directory: tests
+        run: npm ci
+      - name: Install Chromium for Playwright
+        if: env.HAS_SECRET == 'true'
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Test
+        if: env.HAS_SECRET == 'true'
+        working-directory: tests
+        run: node --test --test-reporter=spec
+      - name: Deploy hosting:hub
+        if: env.HAS_SECRET == 'true'
+        # FirebaseExtended/action-hosting-deploy v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CONTEXT_484804 }}
+          projectId: context-484804
+          target: hub
+          channelId: live
+          firebaseToolsVersion: 15.38.1

@@ -23,8 +23,9 @@ cd tests && npm ci && npm test         # site rules and browser tests
 cd dispatch && node --test             # tic-dispatch tests
 ```
 
-Pushing `master` runs the site checks, and deploys `tic-dispatch` or `tic-sitecheck` when their folders change. The
-home page itself is deployed to Firebase Hosting by hand.
+Pushing `master` runs the site checks, and deploys `tic-dispatch` or `tic-sitecheck` when their folders change. When
+`site/` or the Firebase config changes, `hub-deploy.yml` tests the home page and deploys it to Firebase Hosting
+(`hosting:hub` only), once its service-account secret is set (see the top of that file).
 
 ## Licence
 
