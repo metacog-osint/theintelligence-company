@@ -72,7 +72,7 @@ test("Headwind runs every six hours, at :50 past 03, 09, 15 and 21 UTC", () => {
   assert.deepEqual(hw.minutes, [50]);
   assert.deepEqual(hw.hours, [3, 9, 15, 21]);
   assert.deepEqual(due(JOBS, at(50, 9)).map((j) => j.repo), ["metacog-osint/headwind"]);
-  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.repo), []);   // 10:50 is Noisefloor's since 15 Nov
+  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["sea.yml"]);   // 14:50 is Noisefloor's Sea capture since 7 Dec
 });
 
 test("Orbit runs every six hours, at :55 past 00, 06, 12 and 18 UTC", () => {
@@ -128,7 +128,7 @@ test("Orbit's GEO region starts at 03:15 and 15:15 UTC, over two hours from Orbi
 test("due respects a job's hours", () => {
   assert.deepEqual(due(JOBS, at(20, 4)).map((j) => j.repo), ["metacog-osint/cop"]);
   assert.deepEqual(due(JOBS, at(20, 0)).map((j) => j.repo), ["metacog-osint/cop"]);
-  assert.deepEqual(due(JOBS, at(20, 3)), []);
+  assert.deepEqual(due(JOBS, at(20, 3)).map((j) => j.workflow), ["sea.yml"]);
   assert.deepEqual(due(JOBS, at(20, 23)), []);
   // A job without hours still runs every hour.
   assert.deepEqual(due(JOBS, at(5, 23)).map((j) => j.repo), ["metacog-osint/elements"]);
@@ -143,7 +143,7 @@ test("COP is dispatched to its build workflow on main", async () => {
 
 test("a minute with nothing due makes no request, even without a token", async () => {
   const { calls, fetcher } = recorder();
-  assert.deepEqual(await run({}, at(20), JOBS, fetcher), []);
+  assert.deepEqual(await run({}, at(20, 23), JOBS, fetcher), []);
   assert.equal(calls.length, 0);
 });
 
@@ -217,7 +217,7 @@ test("Noisefloor's COSMIC-2 day job runs at :50 from 04 to 13 UTC, except Headwi
   assert.deepEqual(nf.hours, [4, 5, 6, 7, 8, 10, 11, 12, 13]);
   assert.deepEqual(due(JOBS, at(50, 4)).map((j) => j.repo), ["metacog-osint/noise-floor"]);
   assert.deepEqual(due(JOBS, at(50, 9)).map((j) => j.repo), ["metacog-osint/headwind"]);
-  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.repo), []);
+  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["sea.yml"]);
 });
 
 test("Relief runs every six hours, at :00 past 02, 08, 14 and 20 UTC", () => {
@@ -373,4 +373,15 @@ test("a Healthchecks outage never fails the tick", async () => {
 test("Vis's climate run starts once a day, alone at 14:55 UTC", () => {
   assert.deepEqual(due(JOBS, at(55, 14)).map((j) => `${j.repo} ${j.workflow}`), ["metacog-osint/vis climate.yml"]);
   assert.equal(JOBS.filter((j) => j.workflow === "climate.yml").length, 1);
+});
+
+test("Noisefloor's Sea capture starts once in every UTC hour", () => {
+  for (let h = 0; h < 24; h++) {
+    const starts = [];
+    for (let m = 0; m < 60; m += 5) {
+      if (due(JOBS, at(m, h)).some((j) => j.workflow === "sea.yml")) starts.push(m);
+    }
+    assert.equal(starts.length, 1, `hour ${h}: ${starts}`);
+    assert.equal(due(JOBS, at(starts[0], h)).length, 1, `hour ${h} shares its slot`);
+  }
 });
