@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SITES } from "./sites.js";
-import { judge, summarize, brief, logLine, report, clip, MIN_MAP_PX, STREAK_RUNS } from "./check.js";
-import { probe } from "./probe.js";
+import { judge, summarize, brief, logLine, report, clip, MIN_MAP_PX, STREAK_RUNS, DECLARED_MAX } from "./check.js";
+import { probe, declared } from "./probe.js";
 
 const good = { status: 200, ms: 4000, console_errors: [], page_errors: [], failed_requests: [],
   probe: { title: "X", house_bar: true, map: null, expect: null, text_chars: 900, load_ms: 1200 } };
@@ -246,4 +246,47 @@ test(`a site not clean on ${STREAK_RUNS} runs in a row sends /fail with the reas
   [url, body] = await ping(run);
   assert.equal(url, "https://hc.example/p/fail");
   assert.match(body, /1 of 2 sites failed:\nb https:\/\/b\.theintelligence\.company\/: HTTP 503 \(on both tries\)\nNot clean on 3 runs in a row:\na /);
+});
+
+const named = (s, value, found, extra = {}) => judge(s, { ...good, declared: value, probe: { ...good.probe, declared: found, ...extra } });
+
+test("a page's data-sitecheck is checked as well as sites.js's expect, never in place of it", () => {
+  assert.equal(named(site, "#board > *", true).ok, true);
+  assert.equal(named(site, "#board > *", true).expect_from, "page");
+  assert.match(named(site, "#board > *", false).problems[0], /^no #board > \* .*data-sitecheck/);
+  const weaker = named(mapSite, "#map", true, { expect: false, map: null });
+  assert.equal(weaker.ok, false, "a declaration that matches does not excuse a missing expect");
+  assert.equal(weaker.expect_from, "page+sites.js");
+  assert.match(named(site, "#a >", false, { declared_invalid: true }).problems[0], /not a valid selector/);
+  assert.match(named(site, "x".repeat(DECLARED_MAX + 1), true).problems[0], /longer than/);
+});
+
+test("a page missing the attribute fails when its site is marked draws, and is otherwise judged as before", () => {
+  const r = named({ ...site, draws: true }, null, null);
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.problems, ["data-sitecheck missing from the page"]);
+  assert.equal(named(site, null, null).ok, true);
+  assert.equal(named(site, null, null).expect_from, null);
+  assert.equal(judge({ ...mapSite, draws: true }, { error: "timeout" }).expect_from, null, "a page that did not load was checked for nothing");
+});
+
+test("declared() reads the first data-sitecheck; probe() reports a bad selector instead of throwing", () => {
+  const saved = globalThis.document;
+  const els = { "[data-sitecheck]": { getAttribute: () => "#map" }, "#map": {} };
+  globalThis.document = { title: "T", body: { innerText: "" }, querySelectorAll: () => [], querySelector(s) {
+    if (s === "#a >") throw new SyntaxError("bad selector");
+    return els[s] || null;
+  } };
+  try {
+    assert.equal(declared(), "#map");
+    assert.equal(probe(null, MIN_MAP_PX, "#map").declared, true);
+    assert.equal(probe(null, MIN_MAP_PX, "#gone").declared, false);
+    assert.equal(probe(null, MIN_MAP_PX, "#a >").declared_invalid, true);
+    assert.equal(probe(null, MIN_MAP_PX).declared, null);
+    delete els["[data-sitecheck]"];
+    assert.equal(declared(), null);
+  } finally {
+    if (saved === undefined) delete globalThis.document;
+    else globalThis.document = saved;
+  }
 });

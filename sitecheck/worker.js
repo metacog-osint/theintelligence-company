@@ -8,9 +8,9 @@
 // this checks that the pages work.
 import puppeteer from "@cloudflare/puppeteer";
 import { SITES } from "./sites.js";
-import { probe } from "./probe.js";
+import { probe, declared } from "./probe.js";
 import {
-  judge, summarize, brief, report, logLine, clip, checkAll, within,
+  judge, summarize, brief, report, logLine, clip, checkAll, within, declaredSelector,
   REAL_CLOCK, LOAD_TIMEOUT_MS, EXPECT_TIMEOUT_MS, SETTLE_MS, HISTORY_RUNS, MIN_MAP_PX,
 } from "./check.js";
 
@@ -28,12 +28,16 @@ async function checkSite(browser, site, clock) {
     const t0 = clock.now();
     const resp = await page.goto(site.url, { waitUntil: "load", timeout: LOAD_TIMEOUT_MS });
     seen.status = resp ? resp.status() : null;
-    if (site.expect) {
-      await page.waitForSelector(site.expect, { timeout: EXPECT_TIMEOUT_MS }).catch(() => {});
+    seen.declared = await page.evaluate(declared).catch(() => null);
+    const own = declaredSelector(seen.declared);
+    const waits = [site.expect, own].filter(Boolean);
+    if (waits.length) {
+      // An invalid selector rejects at once; probe() reports it.
+      await Promise.all(waits.map((s) => page.waitForSelector(s, { timeout: EXPECT_TIMEOUT_MS }).catch(() => {})));
     } else {
       await clock.timer(SETTLE_MS).done;
     }
-    seen.probe = await page.evaluate(probe, site.expect || null, MIN_MAP_PX);
+    seen.probe = await page.evaluate(probe, site.expect || null, MIN_MAP_PX, own);
     seen.ms = clock.now() - t0;
   } catch (e) {
     seen.error = clip(e && e.message);
