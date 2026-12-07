@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SITES } from "./sites.js";
 import { runChecks } from "./worker.js";
+import { declared } from "./probe.js";
 import { checkAll, judge, LOAD_TIMEOUT_MS, OPEN_BY_MS, TRY_CAP_MS } from "./check.js";
 
 const MIN = 60_000;
@@ -44,6 +45,7 @@ function mockClock(start = Date.UTC(2026, 10, 26, 17, 10)) {
 // A stand-in for @cloudflare/puppeteer's browser. how(site id, try number) says how a page load goes: "hang" waits
 // out the load timeout and throws as puppeteer does; "stall" never answers at all; a number answers with that HTTP
 // status; { probe } answers 200 with those page readings; anything else answers 200 with the house bar and the map.
+// A page of a site marked draws names its map in data-sitecheck.
 // A load that answers takes 2 s. opened lists every load with its site id, try number and clock time.
 function scriptedBrowser(clock, how = () => "ok") {
   const byUrl = new Map(SITES.map((s) => [s.url, s.id]));
@@ -56,6 +58,7 @@ function scriptedBrowser(clock, how = () => "ok") {
     close: async () => { browser.closed = true; },
     newPage: async () => {
       let step = null;
+      let draws = false;
       return {
         setViewport: async () => {},
         setUserAgent: async () => {},
@@ -66,6 +69,7 @@ function scriptedBrowser(clock, how = () => "ok") {
           tries.set(id, n);
           opened.push({ id, n, at: clock.now() });
           step = how(id, n);
+          draws = SITES.some((s) => s.url === url && s.draws);
           if (step === "hang") {
             await clock.timer(timeout).done;
             throw new Error(`Navigation timeout of ${timeout} ms exceeded`);
@@ -75,9 +79,9 @@ function scriptedBrowser(clock, how = () => "ok") {
           return { status: () => (typeof step === "number" ? step : 200) };
         },
         waitForSelector: async () => {},
-        evaluate: async () => ({
+        evaluate: async (fn) => (fn === declared ? (draws ? ".maplibregl-map" : null) : {
           title: "T", house_bar: true, map: { selector: ".maplibregl-map", width: 1366, height: 800 }, expect: true,
-          text_chars: 900, load_ms: 1200, ...(step && step.probe),
+          text_chars: 900, load_ms: 1200, declared: draws, ...(step && step.probe),
         }),
         close: async () => {},
       };
