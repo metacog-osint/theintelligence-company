@@ -8,7 +8,7 @@
 // Since ideas#200 the globe loads on scroll, so the static preview (#sm-preview) counts too.
 export const SITES = [
   { id: "hub", url: "https://theintelligence.company/" },
-  { id: "cop", url: "https://cop.theintelligence.company/", expect: ".maplibregl-map" },
+  { id: "cop", url: "https://cop.theintelligence.company/", expect: ".maplibregl-map", draws: true },
   { id: "watchfloor", url: "https://watchfloor.theintelligence.company/" },
   { id: "headwind", url: "https://headwind.theintelligence.company/" },
   { id: "context", url: "https://context.theintelligence.company/" },
@@ -17,11 +17,11 @@ export const SITES = [
   { id: "vigil", url: "https://vigil.theintelligence.company/" },
   { id: "blackout", url: "https://blackout.theintelligence.company/", expect: ".maplibregl-map" },
   { id: "noisefloor", url: "https://noisefloor.theintelligence.company/" },
-  { id: "orbit", url: "https://orbit.theintelligence.company/", expect: "#sm-preview, #sm-globe .cesium-widget canvas" },
-  { id: "launch", url: "https://launch.theintelligence.company/", expect: ".maplibregl-map" },
+  { id: "orbit", url: "https://orbit.theintelligence.company/", expect: "#sm-preview, #sm-globe .cesium-widget canvas", draws: true },
+  { id: "launch", url: "https://launch.theintelligence.company/", expect: ".maplibregl-map", draws: true },
   { id: "cordon", url: "https://cordon.theintelligence.company/", expect: ".leaflet-container" },
   { id: "vis", url: "https://vis.theintelligence.company/" },
-  { id: "elements", url: "https://elements.theintelligence.company/", expect: ".leaflet-container" },
+  { id: "elements", url: "https://elements.theintelligence.company/", expect: ".leaflet-container", draws: true },
   { id: "wake", url: "https://wake.theintelligence.company/" },
   { id: "deaddrop", url: "https://deaddrop.theintelligence.company/" },
   // Other work on the domain, not suite programs (24 Nov 2026): still checked and still in the totals and the
