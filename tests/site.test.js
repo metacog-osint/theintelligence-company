@@ -364,7 +364,7 @@ test("reviewer front door: Listening Post is off the public lists, and the About
   for (const [page, html] of Object.entries(HTML_PAGES)) assert.ok(!/listening ?post/i.test(html), `${page}: no Listening Post`);
   assert.ok(!NAV.programs.some((p) => p.id === "listeningpost"), "not in the house bar");
   assert.ok(/about half his career as a signals intelligence \(SIGINT\)/.test(INDEX));
-  assert.ok(/on his own time from public sources, using no employer's methods or data/.test(INDEX));
+  assert.ok(!/employer/i.test(INDEX), "the About section names no employer");
   assert.ok(/href="\/tagging\/"/.test(INDEX), "Start here links the tagging page");
 });
 
