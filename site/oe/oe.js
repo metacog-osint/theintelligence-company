@@ -13,6 +13,7 @@
   var panel = document.getElementById("oe-panel");
   var guide = document.getElementById("oe-guide");
   var chipBar = document.getElementById("oe-chips");
+  var llist = document.getElementById("oe-llist"); // phones: the layers as a list under the drawing
   var phone = window.matchMedia("(max-width: 820px)");
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -511,7 +512,19 @@
     return '<button type="button" class="oe-chip how" data-how>How to read</button><button type="button" class="oe-chip how" data-all>All programs</button>' +
       GUIDE.map(function (p) { return '<button type="button" class="oe-chip" data-p="' + p.id + '"><i class="oe-sdot k-' + kind(p) + '" aria-hidden="true"></i>' + esc(p.name) + "</button>"; }).join("");
   }
-  function drawGuide() { if (guide) guide.innerHTML = guideHTML(); if (chipBar) chipBar.innerHTML = chipsHTML(); }
+  // Phones (600 px and below): one row per layer under the drawing. The layer name selects it, as tapping its plate
+  // does; the programs based there follow as text links, planned ones as plain text with their status.
+  function llistHTML() {
+    return LAYERS.map(function (l) {
+      var ps = PROGRAMS.filter(function (p) { return p.home === l.k; });
+      return '<li><button type="button" class="oe-lrow" data-lrow="' + l.k + '" aria-pressed="false"><span class="c-' + l.k + '">' +
+        esc(l.name) + "</span></button>" + (ps.length ? '<p class="oe-lprogs">' + ps.map(function (p) {
+          return p.href ? '<a href="' + esc(p.href) + '" target="_blank" rel="noopener" aria-describedby="newtab">' + esc(p.name) +
+            ' <span aria-hidden="true">↗</span></a>' : "<span>" + esc(p.name) + ", " + esc(SHORT[p.status].toLowerCase()) + "</span>";
+        }).join('<span aria-hidden="true"> · </span>') + "</p>" : "") + "</li>";
+    }).join("");
+  }
+  function drawGuide() { if (guide) guide.innerHTML = guideHTML(); if (chipBar) chipBar.innerHTML = chipsHTML(); if (llist) llist.innerHTML = llistHTML(); }
 
   // ---------------------------------------------------------------- state
   var pinned = null;
@@ -524,6 +537,9 @@
   function pin(sel, open) {
     pinned = sel;
     render(sel);
+    if (llist) llist.querySelectorAll("[data-lrow]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(!!sel && sel.type === "layer" && sel.key === b.getAttribute("data-lrow")));
+    });
     if (phone.matches) {
       var ls = !sel || sel.type === "all" ? [] : sel.type === "layer" ? [sel.key]
         : sel.type === "thread" ? THREADS[sel.key].layers : sel.type === "group" ? G[sel.key].layers
@@ -569,6 +585,10 @@
     if (b.hasAttribute("data-close")) return pin(null, false);
     if (b.hasAttribute("data-how")) return pin(null, phone.matches);
     if (b.hasAttribute("data-all")) return pin({ type: "all", key: "all" });
+    if (b.hasAttribute("data-lrow")) { // as the plate does: a second tap lets go
+      var r = { type: "layer", key: b.getAttribute("data-lrow") };
+      return same(r, pinned) ? pin(null, false) : pin(r);
+    }
     if (b.hasAttribute("data-layer")) return pin({ type: "layer", key: b.getAttribute("data-layer") });
     if (b.hasAttribute("data-g")) return toggleGroup(b.getAttribute("data-g"));
     if (b.hasAttribute("data-p")) {

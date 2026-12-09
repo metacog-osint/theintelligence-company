@@ -208,3 +208,15 @@
   .oe-legend { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .oe * { transition: none !important; } .oe-svg .flow { display: none; } }
+
+/* Phones: the layers as a plain list under the drawing (oe.js llistHTML). The name selects the layer, as its plate does. */
+.oe-llist { display: none; }
+@media (max-width: 600px) {
+  .oe-llist { display: block; list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .oe-llist li { border-bottom: 1px solid var(--line); padding: 4px 0 10px; }
+  .oe-lrow { display: block; width: 100%; min-height: 44px; padding: 0; text-align: left; background: none; border: 0;
+    font-weight: 600 !important; font-size: 16px; cursor: pointer; }
+  .oe-lrow[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: .2em; }
+  .oe-lprogs { margin: 0; font-size: 15px; line-height: 1.7; color: var(--muted); }
+  .oe-lprogs a { color: var(--ink); }
+}
