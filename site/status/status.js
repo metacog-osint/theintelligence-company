@@ -1,7 +1,8 @@
-/* The Status and Sources pages. Status shows two public records as tables: the site check's latest run (does each
-   program's page open in a browser) and COP's health file (when each program last updated, against its own
-   schedule). Sources shows each program's own licence statement and credit line from the same health file. Both
-   reads are public JSON with open CORS; a failed read leaves the page's static line and its link to the record.
+/* The Status, Sources and Capabilities pages. Status shows two public records as tables: the site check's latest
+   run (does each program's page open in a browser) and COP's health file (when each program last updated, against
+   its own schedule). Sources shows each program's own licence statement and credit line from the same health file.
+   Capabilities shows each program's update interval and source count, and the site check's kept runs as one line.
+   Both reads are public JSON with open CORS; a failed read leaves the page's static line and its link to the record.
    The wording for states is COP's own (its Refresh times page). No inline scripts or styles under the CSP. */
 (function () {
   var SITECHECK = "https://tic-sitecheck.metacog.workers.dev/";
@@ -81,8 +82,44 @@
     return on + " of " + plural(rows.length, "program", "programs") + " on time.";
   }
 
+  // ---- the capability sheet (/capabilities/). tools/capability-sheet.mjs writes the page with these readers and the
+  // page fills itself again with them on each visit, so the written figures and the live ones are made the same way.
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // "9 Dec 2026", the UTC day: what a <time> holds until the time settings repaint it in the viewer's zone.
+  function dayText(iso) {
+    var t = new Date(iso);
+    return !iso || isNaN(t.getTime()) ? "" : t.getUTCDate() + " " + MONTHS[t.getUTCMonth()] + " " + t.getUTCFullYear();
+  }
+  // Per program id: how often it updates and how many sources it reads. COP's own line is its cycle and the number
+  // of programs it reads. A program the health file leaves out, or gives no figure for, gets no entry or an empty one.
+  function capCells(health) {
+    var out = {}, rows = dataRows(health), cop = health && health.refresh && health.refresh.cop;
+    rows.forEach(function (r) { out[r.id] = { every: r.every, reads: r.sources.split(":")[0] }; });
+    if (cop && rows.length) out.cop = { every: every(cop.every_hours), reads: plural(rows.length, "program", "programs") };
+    return out;
+  }
+  // "13 of 14 programs were on time against their own schedules".
+  function capOnTime(health) {
+    var rows = dataRows(health);
+    if (!rows.length) return "";
+    var on = rows.filter(function (r) { return r.status === STATUS.on_time; }).length;
+    return on + " of " + plural(rows.length, "program", "programs") + " " + (rows.length === 1 ? "was" : "were") +
+      " on time against " + (rows.length === 1 ? "its own schedule" : "their own schedules");
+  }
+  // Of the runs the site check keeps, how many found every page open, and the first and last of them.
+  function capChecks(history) {
+    var runs = (Array.isArray(history) ? history : []).filter(function (h) { return h && h.finished_at && h.sites > 0; });
+    if (!runs.length) return null;
+    var clean = runs.filter(function (h) { return h.ok === h.sites; }).length;
+    var times = runs.map(function (h) { return h.finished_at; }).sort();
+    return { text: clean + " of its last " + plural(runs.length, "run", "runs") + " found every page open",
+      from: times[0], to: times[times.length - 1] };
+  }
+
   window.TicStatus = { every: every, checkRows: checkRows, checkSummary: checkSummary, checkNote: checkNote, historyLines: historyLines,
-    laneLine: laneLine, dataRows: dataRows, dataSummary: dataSummary };
+    laneLine: laneLine, dataRows: dataRows, dataSummary: dataSummary,
+    dayText: dayText, capCells: capCells, capOnTime: capOnTime, capChecks: capChecks };
 
   // ---- the pages
 
@@ -100,6 +137,7 @@
     return n;
   }
   function when(iso) { return iso ? el("time", { datetime: iso, "data-tic": "datetime", text: iso }) : el("span", { text: "unknown" }); }
+  function day(iso) { return el("time", { datetime: iso, "data-tic": "date", "data-tic-year": "", text: dayText(iso) }); }
   function outLink(href, text) {
     return el("a", { href: href, target: "_blank", rel: "noopener", "aria-describedby": "newtab" },
       [text + " ", el("span", { "aria-hidden": "true", text: "↗" })]);
@@ -153,9 +191,18 @@
     }).catch(function () {});
   }
 
-  // Status and Sources: COP's health file.
+  // Capabilities: the site check's kept runs, as one line.
+  if (document.getElementById("cap-checks")) {
+    getJSON(SITECHECK_HISTORY).then(function (history) {
+      var c = capChecks(history);
+      if (c) fill("cap-checks", [c.text + ", ", day(c.from), " to ", day(c.to), "."]);
+    }).catch(function () { /* the written line stays */ });
+  }
+
+  // Status, Sources and Capabilities: COP's health file.
   var wantsData = document.getElementById("st-data"), wantsSources = document.querySelector("[data-src-program]");
-  if (wantsData || wantsSources) {
+  var capRows = document.querySelectorAll("[data-cap-program]");
+  if (wantsData || wantsSources || capRows.length) {
     getJSON(COP_HEALTH).then(function (health) {
       var rows = dataRows(health);
       if (wantsData && rows.length) {
@@ -184,6 +231,16 @@
           return acc.concat([el("dt", { text: p[0] }), el("dd", { text: p[1] })]);
         }, [])));
       });
+      if (capRows.length && rows.length) {
+        var cells = capCells(health);
+        Array.prototype.forEach.call(capRows, function (tr) {
+          var c = cells[tr.getAttribute("data-cap-program")] || { every: "", reads: "" };
+          tr.querySelector(".cap-every").textContent = c.every;
+          tr.querySelector(".cap-reads").textContent = c.reads;
+        });
+        fill("cap-asof", [day(health.generated_at)]);
+        fill("cap-ontime", [capOnTime(health)]);
+      }
       var asOf = document.getElementById("src-asof");
       if (asOf && rows.length) { fill("src-asof", ["As COP read each program's feed, ", when(health.generated_at), "."]); }
     }).catch(function () { /* the static lines stay */ });
