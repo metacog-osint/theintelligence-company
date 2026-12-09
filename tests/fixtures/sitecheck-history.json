@@ -1,0 +1,4 @@
+[
+  { "finished_at": "2026-11-07T17:12:00Z", "ok": 3, "sites": 4, "failed": ["vis"], "retried": ["vis"], "warnings": ["cop"], "repeated": [] },
+  { "finished_at": "2026-11-07T05:11:57Z", "ok": 4, "sites": 4, "failed": [], "retried": [], "warnings": [], "repeated": [] }
+]

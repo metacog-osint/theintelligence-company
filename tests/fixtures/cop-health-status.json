@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-11-07T17:30:00Z",
+  "programs": [
+    { "id": "elements", "name": "Elements", "state": "fresh", "site": "https://elements.theintelligence.company",
+      "licence": "Elements code GNU AGPL-3.0; USGS, NOAA and NASA content US public domain or open",
+      "attribution": "Elements, The Intelligence Company. Earthquakes: USGS.",
+      "refresh": { "every_hours": 0.5, "runs": "05 and 35 past every hour", "status": "on_time", "last_update": "2026-11-07T17:05:40Z",
+        "lanes": { "usgs": { "state": "fresh" }, "emsc": { "state": "fresh" }, "gdacs": { "state": "failing" } } } },
+    { "id": "wake", "name": "Wake", "state": "late", "site": "https://wake.theintelligence.company",
+      "licence": "IMF PortWatch data: IMF terms of use, reuse with attribution", "attribution": "Wake, The Intelligence Company.",
+      "refresh": { "every_hours": 6, "runs": "40 past 00, 06, 12 and 18", "status": "late", "last_update": "2026-11-06T00:40:00Z",
+        "lanes": { "portwatch": { "state": "stale" } } } },
+    { "id": "vis", "name": "Vis", "state": "stale", "site": "https://vis.theintelligence.company", "refresh": { "every_hours": 12, "status": "not_read" } }
+  ]
+}
