@@ -40,6 +40,11 @@
     if (!run || !(run.sites > 0)) return "";
     return run.ok + " of " + plural(run.sites, "page", "pages") + " opened.";
   }
+  // The check's count covers every page it opens; the table lists the suite's. Say so when they differ.
+  function checkNote(run) {
+    var n = ((run && run.other_work) || []).length;
+    return n ? " The count includes " + plural(n, "page", "pages") + " outside the suite, not listed here." : "";
+  }
   // Earlier runs, newest first: "21 of 21 pages opened" or "20 of 21 pages opened; failed: vis".
   function historyLines(history) {
     return (Array.isArray(history) ? history : []).filter(function (h) { return h && h.finished_at; }).map(function (h) {
@@ -76,7 +81,7 @@
     return on + " of " + plural(rows.length, "program", "programs") + " on time.";
   }
 
-  window.TicStatus = { every: every, checkRows: checkRows, checkSummary: checkSummary, historyLines: historyLines,
+  window.TicStatus = { every: every, checkRows: checkRows, checkSummary: checkSummary, checkNote: checkNote, historyLines: historyLines,
     laneLine: laneLine, dataRows: dataRows, dataSummary: dataSummary };
 
   // ---- the pages
@@ -138,7 +143,7 @@
         ]);
       });
       fill("st-pages", [
-        el("p", { class: "st-sum" }, [checkSummary(run) + " Checked ", when(run.finished_at), "."]),
+        el("p", { class: "st-sum" }, [checkSummary(run) + " Checked ", when(run.finished_at), "." + checkNote(run)]),
         table("Each page, as the site check last found it", ["Page", "Result", "Loaded in"], rows)
       ]);
     }).catch(function () { /* the static line and its link stay */ });
