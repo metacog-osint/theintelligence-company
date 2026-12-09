@@ -38,6 +38,8 @@ test("each checked page reads Opened, Opened with a warning, or Failed with the 
   ]);
   assert.equal(S.checkSummary(RUN), "2 of 3 pages opened.");
   assert.equal(S.checkSummary({}), "", "nothing to say without a run");
+  assert.equal(S.checkNote(RUN), " The count includes 1 page outside the suite, not listed here.");
+  assert.equal(S.checkNote({ results: [] }), "", "no note when every counted page is listed");
 });
 
 test("only the suite's pages are listed: the check's other work stays off the page", () => {

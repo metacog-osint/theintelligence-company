@@ -58,6 +58,7 @@ test("Status lists each checked page and each program COP reads, in words, with 
     const sum = await t.page.textContent("#st-pages .st-sum");
     assert.match(sum, /^3 of 4 pages opened\. Checked /);
     assert.match(sum, /C[SD]T/, "the time names its zone");
+    assert.match(sum, /\. The count includes 1 page outside the suite, not listed here\.$/, "the count and the table are reconciled");
     assert.equal(await t.page.$$eval("#st-history li", (l) => l.length), 2);
     assert.match(await t.page.textContent("#st-history li:first-child"), /3 of 4 pages opened; failed: vis$/);
     const data = await rowsOf(t.page, "#st-data");
