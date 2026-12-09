@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · The Intelligence Company</title>
+<link rel="canonical" href="https://theintelligence.company/status/">
+<meta name="description" content="Whether each program's page opens and when each program's data last updated, from two automatic checks whose records are public.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23142235'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3a83b' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e3a83b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared/tic-time.css">
+<link rel="stylesheet" href="/shared/tic-nav.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="tic-nav"></div>
+
+<header>
+<div class="util">
+  <div class="wrap util-inner">
+    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span class="util-time"><span id="time-settings"></span></span>
+  </div>
+</div>
+<div class="wrap mast">
+  <div class="mast-inner">
+    <a class="brand" href="/">
+      <svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" class="mark-dot"/></svg>
+      <span>The Intelligence Company</span>
+    </a>
+  </div>
+</div>
+</header>
+
+<main id="main" class="wrap tagging">
+  <p class="kicker">Status</p>
+  <h1 class="section-h">Pages and data, as last checked</h1>
+  <p class="tagging-lede">Two automatic checks watch the programs, and both publish their record. The site check
+    opens every program's page in a browser twice a day and notes whether it loaded. COP reads every program's feed
+    every two hours and notes when each last updated, against that program's own schedule. This page shows the
+    latest of each. A late program or a failed page is a statement about these systems only: it says nothing about
+    what is happening in the world, and a quiet layer is never an all-clear.</p>
+
+  <h2 class="tagging-h" id="pages-h">Do the pages open</h2>
+  <div id="st-pages"><p>The site check's latest run is in its own record:
+    <a href="https://tic-sitecheck.metacog.workers.dev/" target="_blank" rel="noopener" aria-describedby="newtab">the latest run&nbsp;<span aria-hidden="true">↗</span></a>.</p></div>
+  <h3 class="label st-sub" id="history-h">Earlier runs</h3>
+  <div id="st-history"><p>The last runs are in <a href="https://tic-sitecheck.metacog.workers.dev/history" target="_blank" rel="noopener" aria-describedby="newtab">the check's history&nbsp;<span aria-hidden="true">↗</span></a>.</p></div>
+
+  <h2 class="tagging-h" id="data-h">Is the data current</h2>
+  <div id="st-data"><p>Each program's last update is in COP's own record:
+    <a href="https://cop.theintelligence.company/data/health.json" target="_blank" rel="noopener" aria-describedby="newtab">health.json&nbsp;<span aria-hidden="true">↗</span></a>.</p></div>
+  <p>Each source a program reads, with the program's own state for it:
+    <a href="https://cop.theintelligence.company/refresh" target="_blank" rel="noopener" aria-describedby="newtab">COP's Refresh times&nbsp;<span aria-hidden="true">↗</span></a>.</p>
+
+  <h2 class="tagging-h" id="how-h">How to read this</h2>
+  <ul class="points">
+    <li><strong>Opened.</strong> The page answered, drew its house bar and the parts the check looks for, and raised
+      no uncaught error. A page that fails is tried once more in the same run.</li>
+    <li><strong>On time and late.</strong> A program is late when its last update is more than two of its expected
+      intervals plus half an hour old at the time of COP's picture. Not read: COP could not fetch its feed.</li>
+    <li><strong>Sources.</strong> A failing source is one whose last read failed; it is never read as quiet. Stale
+      means it answers, but its newest data are older than two of its own cycles.</li>
+    <li>Sources and terms for each program are on the <a href="/sources/">Sources and licences</a> page.</li>
+  </ul>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN · Updated <time datetime="2026-12-09T18:00:00Z" data-tic="date" data-tic-year>9 Dec 2026</time></p>
+    <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+  </div>
+</footer>
+<p id="newtab" hidden>Opens in a new tab</p>
+<script src="/shared/tic-time.js"></script>
+<script src="/shared/tic-nav.js"></script>
+<script src="/status/status.js"></script>
+</body>
+</html>

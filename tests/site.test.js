@@ -10,6 +10,9 @@ const INDEX = read("site/index.html");
 const NOT_FOUND = read("site/404.html");
 const SITE_JS = read("site/site.js");
 const OE_JS = read("site/oe/oe.js");
+const STATUS_JS = read("site/status/status.js");
+const STATUS_PAGE = read("site/status/index.html");
+const SOURCES_PAGE = read("site/sources/index.html");
 const NAV = ticNav();
 const OE = oe();
 const HTML_PAGES = { "index.html": INDEX, "404.html": NOT_FOUND };
@@ -187,6 +190,7 @@ test("firebase.json's CSP stays strict, and connect-src lists exactly the origin
   const fetched = new Set(Object.values(feedUrls()).map((u) => new URL(u).origin));
   for (const m of OE_JS.matchAll(/fetch\("(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
   for (const o of veteransOrigins()) fetched.add(o);
+  for (const m of STATUS_JS.matchAll(/var [A-Z_]+ = "(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
   assert.deepEqual(listed, [...fetched].sort());
 });
 
@@ -229,12 +233,50 @@ test("new-tab links end in ↗, and in-page links never do", () => {
 
 test("the footer credits every program's sources, and says which programs feed the Latest lines", () => {
   const foot = footerOf(INDEX);
-  const credited = links(foot).map((l) => new URL(l.attrs.href)).filter((u) => u.hostname.endsWith(".theintelligence.company") || u.hostname === "metacog-osint.github.io"); // Verdict, until its suite address
+  const credited = links(foot).map((l) => new URL(l.attrs.href, "https://theintelligence.company/")).filter((u) => u.hostname.endsWith(".theintelligence.company") || u.hostname === "metacog-osint.github.io"); // Verdict, until its suite address
   const hosts = credited.map((u) => u.hostname).sort();
   assert.deepEqual(hosts, NAV.programs.map((p) => new URL(p.href).hostname).sort(), "one Sources link per program in the house bar");
   const latest = [...INDEX.matchAll(/<article class="latest-item" id="latest-[a-z]+">\s*<p class="latest-meta">([^<]+)<\/p>/g)].map((m) => m[1]);
   const named = /The latest lines come from ([^;]+);/.exec(foot)[1].replace(" and ", ", ").split(", ");
   assert.deepEqual(named, latest, "the footer names the programs behind the Latest lines, in their order");
+});
+
+test("the Status and Sources pages are linked from the footer, listed in the sitemap, and carry no inline script", () => {
+  const foot = footerOf(INDEX);
+  const sitemap = read("site/sitemap.xml");
+  for (const [dir, title, html] of [["status", "Status", STATUS_PAGE], ["sources", "Sources and licences", SOURCES_PAGE]]) {
+    assert.ok(foot.includes(`<a href="/${dir}/">`), `the home page's footer links /${dir}/`);
+    assert.ok(sitemap.includes(`<loc>https://theintelligence.company/${dir}/</loc>`), `sitemap.xml lists /${dir}/`);
+    assert.ok(html.includes(`<title>${title} · The Intelligence Company</title>`), `${dir}: title`);
+    assert.ok(html.includes(`<link rel="canonical" href="https://theintelligence.company/${dir}/">`), `${dir}: canonical`);
+    assert.ok(!/<script>(?!<\/)/.test(html) && !/\sstyle="/.test(html), `${dir}: no inline script or style under the CSP`);
+    assert.ok(html.includes('<script src="/status/status.js"></script>'), `${dir}: loads status.js`);
+    assert.match(footerOf(html), /&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND\/MN/, `${dir}: footer`);
+    assert.match(footerOf(html), /No analytics or tracking\./, `${dir}: the privacy line`);
+    for (const l of links(html).filter((l) => /^https:/.test(l.attrs.href))) {
+      assert.equal(l.attrs.target, "_blank", `${dir}: ${l.attrs.href} opens a new tab`);
+      assert.equal(l.attrs["aria-describedby"], "newtab", `${dir}: ${l.attrs.href} says so`);
+    }
+  }
+  // The page keeps a line and a link to each record for when a read fails or scripts are off.
+  for (const id of ["st-pages", "st-history", "st-data"]) assert.ok(STATUS_PAGE.includes(`<div id="${id}"><p>`), `status: #${id} has a static line`);
+  assert.match(STATUS_PAGE, /says nothing about\s+what is happening in the world/,
+    "status: a late program or failed page is about the systems, not the world");
+  assert.match(STATUS_PAGE, /never an all-clear/, "status: a quiet layer is never an all-clear");
+});
+
+test("the Sources page has one block per house-bar program, in the bar's order, each with the footer's Sources link", () => {
+  const blocks = [...SOURCES_PAGE.matchAll(/<section class="src" data-src-program="([a-z]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(blocks.map((b) => b[1]), NAV.programs.map((p) => p.id), "keep the Sources page in step with PROGRAMS in tic-nav.js");
+  const foot = links(footerOf(INDEX)).map((l) => l.attrs.href);
+  for (const [, id, inner] of blocks) {
+    const p = NAV.programs.find((x) => x.id === id);
+    const [link] = links(inner);
+    assert.ok(foot.includes(link.attrs.href), `${id}: its link is the home page footer's Sources link`);
+    assert.equal(new URL(link.attrs.href).hostname, new URL(p.href).hostname, `${id}: the link goes to its own site`);
+    assert.ok(inner.includes(`>${p.name}</h2>`), `${id}: headed by its name in the house bar`);
+    assert.ok(inner.includes('<div class="src-live"></div>'), `${id}: a place for its licence statement`);
+  }
 });
 
 test("404.html uses only absolute URLs (Firebase serves it at any depth)", () => {

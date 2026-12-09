@@ -1,0 +1,13 @@
+{
+  "contract": "tic-sitecheck/1.2", "started_at": "2026-11-07T17:10:36Z", "finished_at": "2026-11-07T17:12:00Z",
+  "sites": 4, "ok": 3, "failed": ["vis"], "retried": ["vis"], "warnings": ["cop"],
+  "results": [
+    { "id": "hub", "url": "https://theintelligence.company/", "group": "suite", "ok": true, "problems": [], "warnings": [], "status": 200, "load_ms": 1340, "tries": 1 },
+    { "id": "cop", "url": "https://cop.theintelligence.company/", "group": "suite", "ok": true, "problems": [], "warnings": ["no .legend, but a map drew"], "status": 200, "load_ms": 584, "tries": 1 },
+    { "id": "elements", "url": "https://elements.theintelligence.company/", "group": "suite", "ok": true, "problems": [], "warnings": [], "status": 200, "load_ms": 773, "tries": 2 },
+    { "id": "vis", "url": "https://vis.theintelligence.company/", "group": "suite", "ok": false, "problems": ["HTTP 503"], "warnings": [], "status": 503, "load_ms": 0, "tries": 2 }
+  ],
+  "other_work": [
+    { "id": "propertycast", "url": "https://propertycast.theintelligence.company/", "group": "other", "ok": true, "problems": [], "warnings": [], "status": 200, "load_ms": 507, "tries": 1 }
+  ]
+}
