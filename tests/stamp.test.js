@@ -24,7 +24,8 @@ test("stamp sets the footer time, its text and the home page's lastmod, in UTC",
   assert.equal(m[2], houseDate("2026-12-09"));
   const sitemap = readFileSync(path.join(dir, "site/sitemap.xml"), "utf8");
   assert.equal(/<lastmod>([^<]+)<\/lastmod>/.exec(sitemap)[1], "2026-12-09", "the home page's entry is the first");
-  assert.equal((sitemap.match(/2026-12-09/g) || []).length, 1, "no other page's lastmod changes");
+  const others = (xml) => [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((x) => x[1]).slice(1);
+  assert.deepEqual(others(sitemap), others(readFileSync(path.join(ROOT, "site/sitemap.xml"), "utf8")), "no other page's lastmod changes");
 });
 
 test("stamp refuses a value that isn't a time, and changes nothing", () => {
