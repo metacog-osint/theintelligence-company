@@ -53,6 +53,15 @@ export async function within(clock, ms, promise, fallback) {
 
 const drew = (map) => !!map && map.width >= MIN_MAP_PX && map.height >= MIN_MAP_PX;
 
+// The longest selector a page may declare in data-sitecheck.
+export const DECLARED_MAX = 200;
+
+// What the page's data-sitecheck attribute says it must draw (as probe.js's declared() read it), or null when the page
+// has none. It is checked as well as `expect` in sites.js, never in place of it.
+export function declaredSelector(value) {
+  return (typeof value === "string" && value.trim()) || null;
+}
+
 // One site's verdict from what the browser saw. A site fails when a visitor would see it broken: no page (status
 // not 200 or the load timed out), an uncaught script error, no house bar (its scripts didn't run) or, where the site
 // has a map, no map. Console errors and failed requests are kept as evidence but don't fail it on their own: three
@@ -60,6 +69,7 @@ const drew = (map) => !!map && map.width >= MIN_MAP_PX && map.height >= MIN_MAP_
 export function judge(site, seen) {
   const problems = [];
   const warnings = [];
+  const declared = seen.error ? null : declaredSelector(seen.declared);
   if (seen.error) problems.push(`did not load: ${seen.error}`);
   else if (seen.status !== 200) problems.push(`HTTP ${seen.status}`);
   if (!seen.error) {
@@ -72,6 +82,16 @@ export function judge(site, seen) {
         problems.push(`no ${site.expect} (the map or chart did not draw)`);
       }
     }
+    // A page that names what it draws is held to that too; a site marked `draws` must name it.
+    if (declared && declared.length > DECLARED_MAX) {
+      problems.push(`data-sitecheck is longer than ${DECLARED_MAX} characters`);
+    } else if (declared && seen.probe && seen.probe.declared_invalid) {
+      problems.push(`data-sitecheck is not a valid selector: ${clip(declared)}`);
+    } else if (declared && seen.probe && !seen.probe.declared) {
+      problems.push(`no ${clip(declared)} (named by the page's data-sitecheck, did not draw)`);
+    } else if (!declared && site.draws && seen.probe) {
+      problems.push("data-sitecheck missing from the page");
+    }
   }
   return {
     id: site.id,
@@ -80,6 +100,7 @@ export function judge(site, seen) {
     ok: problems.length === 0,
     problems,
     warnings,
+    expect_from: seen.error ? null : [declared && "page", site.expect && "sites.js"].filter(Boolean).join("+") || null,
     status: seen.status ?? null,
     ms: seen.ms ?? null,
     load_ms: seen.probe ? seen.probe.load_ms : null,

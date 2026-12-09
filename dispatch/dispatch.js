@@ -24,6 +24,10 @@ export const JOBS = [
   // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo (8 Nov 2026). Its own cron (08:53 and 20:53)
   // is the fallback; its gate skips a scheduled run within 6 hours of a successful build.
   { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [25], hours: [8, 20] },
+  // Vis's climate cache once a day: each run fills a few forecast points for the location pop-up, so a missed day
+  // delays them all. 14:55 UTC is free at that hour (14:10, the workflow's own cron and fallback, is Cordon's).
+  // The workflow resumes from its cache, so a second start only fills a few more points.
+  { repo: "metacog-osint/vis", workflow: "climate.yml", ref: "main", minutes: [55], hours: [14] },
   // Blackout every four hours (12 Nov 2026). Private repo: 6 one-job runs a day is about 180 Actions minutes a month.
   // Its own cron (every 6 h) is the fallback.
   { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [45], hours: [1, 5, 9, 13, 17, 21] },
@@ -98,6 +102,17 @@ export const JOBS = [
   // Private repo: 4 runs a day of about a minute each (billed rounded up per run), so about 160 Actions minutes a
   // month. update.yml has a concurrency group, so a start that meets a push or the fallback run waits its turn.
   { repo: "metacog-osint/wake", workflow: "update.yml", ref: "main", minutes: [55], hours: [4, 10, 16, 22] },
+  // Noisefloor's Sea capture once an hour (7 Dec 2026, ideas#733): each run records about 10 minutes of the open AIS
+  // feeds, and GitHub's own cron (:07) started it once in its first four days. No minute is free in every hour, so
+  // :15 in most hours and a free slot in the rest: :20 at 03, 05, 09 and 15, :30 at 04 and 06, :55 at 08, :50 at 14
+  // and 20 (14:50 is the only free slot that hour). sea.yml's concurrency group queues a start that meets a running
+  // capture. Public repo, so its minutes are free. Its own cron is the fallback.
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [15],
+    hours: [0, 1, 2, 7, 10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23] },
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [20], hours: [3, 5, 9, 15] },
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [30], hours: [4, 6] },
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [55], hours: [8] },
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [50], hours: [14, 20] },
 ];
 
 // The jobs due at this minute. The caller passes the cron's slot time, not when it woke, so a late start still

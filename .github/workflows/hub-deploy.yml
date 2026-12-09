@@ -1,0 +1,55 @@
+name: hub-deploy
+# Tests the home page (site/) and deploys it to Firebase Hosting, target "hub" only, when master changes. Nothing else
+# in firebase.json is deployed, and pull requests never deploy (site-checks.yml tests them).
+#
+# No key is stored in this repository. The job signs in to Google Cloud with GitHub's OIDC token through Workload
+# Identity Federation, and acts as a service account that holds only Firebase Hosting roles:
+#   provider         projects/709592419719/locations/global/workloadIdentityPools/github/providers/hub-master
+#                    (accepts only this repository's runs on refs/heads/master)
+#   service account  hub-deploy@context-484804.iam.gserviceaccount.com
+# The hub can still be deployed by hand with `firebase deploy --only hosting:hub --project context-484804`.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ["site/**", "firebase.json", ".firebaserc", ".github/workflows/hub-deploy.yml"]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: hub-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0        # history, for the Updated date below; no file contents beyond HEAD's
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      # The same checks as site-checks.yml, so a red test never goes live.
+      - name: Install test dependencies
+        working-directory: tests
+        run: npm ci
+      - name: Install Chromium for Playwright
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Test
+        working-directory: tests
+        run: node --test --test-reporter=spec
+      - name: Stamp the footer's Updated date
+        # The time of the last commit that changed the home page's own files, into the footer and sitemap.xml.
+        run: node tools/stamp-updated.mjs "$(git log -1 --format=%cI -- site/index.html site/style.css site/site.js site/oe site/img)"
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/709592419719/locations/global/workloadIdentityPools/github/providers/hub-master
+          service_account: hub-deploy@context-484804.iam.gserviceaccount.com
+      - name: Deploy hosting:hub
+        run: npx --yes firebase-tools@15.38.1 deploy --only hosting:hub --project context-484804 --non-interactive

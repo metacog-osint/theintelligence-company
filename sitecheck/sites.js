@@ -1,12 +1,14 @@
 // The pages sitecheck opens: the hub and every program in the house bar (site/shared/tic-nav.js PROGRAMS; a test
-// keeps the two in step). `expect` is a selector the page must show once it has drawn, read from a headless Edge run
-// of every site on 17 Nov 2026: the map's container where the page has one. Every page must also mount the house
+// keeps the two in step). A page can also say what it must draw in its own markup: an element in its static HTML with
+// `data-sitecheck="<CSS selector>"`, and the check waits for that selector too. `draws: true` marks a site whose page
+// must carry the attribute, so a page that drops it fails. `expect` is a selector the page must show once it has drawn,
+// read from a headless Edge run of every site on 17 Nov 2026: the map's container where the page has one. Every page must also mount the house
 // bar (.tic-house), which proves its scripts ran. Orbit's home page draws a Cesium globe since orbit-2.24 (21 Nov
 // 2026; the MapLibre launch map moved to /launches), so its selector is the globe's canvas, as satmap.js mounts it.
 // Since ideas#200 the globe loads on scroll, so the static preview (#sm-preview) counts too.
 export const SITES = [
   { id: "hub", url: "https://theintelligence.company/" },
-  { id: "cop", url: "https://cop.theintelligence.company/", expect: ".maplibregl-map" },
+  { id: "cop", url: "https://cop.theintelligence.company/", expect: ".maplibregl-map", draws: true },
   { id: "watchfloor", url: "https://watchfloor.theintelligence.company/" },
   { id: "headwind", url: "https://headwind.theintelligence.company/" },
   { id: "context", url: "https://context.theintelligence.company/" },
@@ -15,11 +17,11 @@ export const SITES = [
   { id: "vigil", url: "https://vigil.theintelligence.company/" },
   { id: "blackout", url: "https://blackout.theintelligence.company/", expect: ".maplibregl-map" },
   { id: "noisefloor", url: "https://noisefloor.theintelligence.company/" },
-  { id: "orbit", url: "https://orbit.theintelligence.company/", expect: "#sm-preview, #sm-globe .cesium-widget canvas" },
-  { id: "launch", url: "https://launch.theintelligence.company/", expect: ".maplibregl-map" },
+  { id: "orbit", url: "https://orbit.theintelligence.company/", expect: "#sm-preview, #sm-globe .cesium-widget canvas", draws: true },
+  { id: "launch", url: "https://launch.theintelligence.company/", expect: ".maplibregl-map", draws: true },
   { id: "cordon", url: "https://cordon.theintelligence.company/", expect: ".leaflet-container" },
   { id: "vis", url: "https://vis.theintelligence.company/" },
-  { id: "elements", url: "https://elements.theintelligence.company/", expect: ".leaflet-container" },
+  { id: "elements", url: "https://elements.theintelligence.company/", expect: ".leaflet-container", draws: true },
   { id: "wake", url: "https://wake.theintelligence.company/" },
   { id: "deaddrop", url: "https://deaddrop.theintelligence.company/" },
   // Other work on the domain, not suite programs (24 Nov 2026): still checked and still in the totals and the
