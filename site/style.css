@@ -250,3 +250,47 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .src-dl dt { font: 500 12px/1.9 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
 .src-dl dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .src-dl { grid-template-columns: 1fr; gap: 0; } .src-dl dd { margin-bottom: 10px; } }
+
+/* Capabilities (/capabilities/, written by tools/capability-sheet.mjs): the suite on one page, on screen and on paper */
+.cap .tagging-lede { margin-bottom: 16px; }
+.cap a { color: var(--acc); }
+.cap-table .cap-layer th { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mut);
+  padding: 22px 0 6px; border-bottom-color: var(--ink); }
+.cap-table .cap-every, .cap-table .cap-reads, .cap-table td:last-child { white-space: nowrap; }
+.cap-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 0 56px; margin-top: 8px; }
+.cap-cols .tagging-h { font-size: 1.35rem; margin: 32px 0 12px; }
+.cap-cols .points { margin-bottom: 0; gap: 8px; }
+.cap-url { font: 400 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.cap-contact { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--rule); }
+/* On paper: one sheet, Letter or A4. The house bar, the time settings and the browser note stay off it. */
+@page cap { margin: 9mm 12mm; }
+@media print {
+  .cap-page { page: cap; background: #fff; font-size: 7.8pt; line-height: 1.3; }
+  .cap-page .skip, .cap-page #tic-nav, .cap-page .util, .cap-page .foot p + p { display: none; }
+  .cap-page .wrap { max-width: none; padding: 0; }
+  .cap-page .mast { padding-top: 0; }
+  .cap-page .mast-inner { padding-bottom: 4pt; border-bottom-width: 2pt; }
+  .cap-page .brand { font-size: 13pt; gap: 6pt; }
+  .cap-page .mark { width: 15pt; height: 15pt; }
+  .cap-page .tagging { padding: 6pt 0 0; }
+  .cap-page .kicker { font-size: 6.5pt; margin-bottom: 1pt; }
+  .cap-page .section-h { font-size: 16pt; margin: 0; }
+  .cap-page .tagging-lede { max-width: none; margin: 3pt 0 1pt; }
+  .cap-page .st-sum { margin: 0 0 2pt; color: var(--mut); }
+  .cap-page .tagging-scroll { overflow: visible; }
+  .cap-page .tagging-table { min-width: 0; font-size: 7.6pt; }
+  .cap-page .tagging-table th, .cap-page .tagging-table td { padding: 1.4pt 8pt 1.4pt 0; }
+  .cap-page .tagging-table thead th { font-size: 6.2pt; }
+  .cap-page .cap-layer th { font-size: 6.2pt; padding: 3pt 0 .5pt; }
+  .cap-page .cap a { color: inherit; text-decoration: none; }
+  .cap-page .cap a span[aria-hidden] { display: none; }
+  .cap-page .cap-cols { grid-template-columns: 1fr 1fr; gap: 0 24pt; margin-top: 2pt; }
+  .cap-page .cap-cols .tagging-h { font-size: 10pt; margin: 6pt 0 2pt; }
+  .cap-page .points { font-size: 7.8pt; gap: 1.5pt; }
+  .cap-page .points li { padding-left: 7pt; border-left-width: 1pt; }
+  .cap-page .cap-url { font-size: 7pt; }
+  .cap-page .cap-contact { margin-top: 6pt; padding-top: 3pt; }
+  .cap-page .foot { border-top-width: 2pt; margin-top: 4pt; }
+  .cap-page .foot-inner { padding: 3pt 0 0; font-size: 6.8pt; }
+  .cap-page tr, .cap-page section { break-inside: avoid; }
+}
