@@ -76,7 +76,13 @@ test("the route line: OSRM is let in, and the page says what it sees and that yo
   assert.match(privacy, /It never sends your location or your start point: the line from you to your first stop is drawn straight, on this phone\./);
   assert.match(privacy, /the store list hints at your part of town/);
   assert.match(squash(HTML), /Drive times and route lines: OSRM, on OpenStreetMap data \(route lines from the public server run by FOSSGIS\)/);
-  assert.match(HTML, /Everything here stays on this phone\. None of it is sent anywhere\./);
+  assert.match(squash(HTML), /Everything here stays on this phone\. A report you send carries no name or ID, but when you mark a deal as worked, its value counts your spouse if you set that here\./);
+  assert.ok(!/None of it is sent anywhere/.test(HTML), "the Me tab no longer says nothing is sent");
+  // A report's body is {p, o, k, m, v}: the privacy text names each field.
+  assert.match(privacy, /carries the store, the deal, the outcome, the minutes in line if you gave them and, for a deal that worked, its dollar value \(doubled when a spouse deal counts\), with no name or ID\./);
+  assert.ok(!/carries only the store, the outcome and the time/.test(privacy), "the old, narrower list is gone");
+  const APP = SCRIPTS["app.js"];
+  assert.match(APP, /JSON\.stringify\(\{ p: e\.p, o: e\.o, k: e\.k, m: e\.m, v: e\.v \}\)/, "the report body still matches the wording");
   assert.ok(!/Nothing about you is sent anywhere/.test(HTML), "the old, broader promise is gone");
   for (const k of ["key-road", "key-straight"]) assert.match(HTML, new RegExp(`class="key ${k}"`), k);
   assert.match(HTML, /<a href="https:\/\/www\.openstreetmap\.org\/fixthemap" target="_blank" rel="noopener" aria-describedby="newtab">Fix the map ↗<\/a>/);
