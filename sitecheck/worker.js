@@ -70,6 +70,7 @@ export async function runChecks(env, deps = {}) {
   const run = summarize(results, new Date(started), new Date(clock.now()), history);
   await env.RESULTS.put("latest", JSON.stringify(run));
   await env.RESULTS.put("history", JSON.stringify([brief(run), ...history].slice(0, HISTORY_RUNS)));
+  memo.clear();
   await report(env.HC_PING_URL, run, fetcher);
   log(logLine(run));
   return run;
@@ -81,6 +82,20 @@ const HEADERS = {
   "Cache-Control": "public, max-age=300",
   "X-Content-Type-Options": "nosniff",
 };
+
+// workers.dev has no zone, so the Cache API does nothing there and Cache-Control is for browsers only. Each isolate
+// keeps what it read from KV for as long as Cache-Control allows, so a burst of GETs costs one KV read per isolate
+// per key, not one per request. The scheduled run clears it after writing a new record.
+export const MEMO_MS = 300_000;
+const memo = new Map();
+export async function readResult(env, key, now = Date.now()) {
+  const hit = memo.get(key);
+  if (hit && now - hit.at < MEMO_MS) return hit.body;
+  const body = await env.RESULTS.get(key);
+  if (body) memo.set(key, { at: now, body });
+  else memo.delete(key);
+  return body;
+}
 
 export default {
   // Awaited, not waitUntil. Cloudflare ends a scheduled run at 15 minutes of wall time. A run takes about a minute
@@ -96,7 +111,7 @@ export default {
     const path = new URL(request.url).pathname;
     const key = path === "/" ? "latest" : path === "/history" ? "history" : null;
     if (!key) return new Response("Not found", { status: 404 });
-    const body = await env.RESULTS.get(key);
+    const body = await readResult(env, key);
     if (!body) return new Response(JSON.stringify({ contract: "tic-sitecheck/1", note: "no run yet" }), { status: 503, headers: HEADERS });
     return new Response(body, { headers: HEADERS });
   },
