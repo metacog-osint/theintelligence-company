@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import worker, { validReport, validTip, corsHeaders, LIMITS } from "../src/index.js";
+import worker, { OPEN, validReport, validTip, corsHeaders, LIMITS } from "../src/index.js";
 
 const SCHEMA = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
 const ORIGIN = "https://theintelligence.company";
@@ -51,7 +51,7 @@ test("CORS allows the hub and the local preview only", () => {
 
 test("a report shows up in the state at once, with the community total", async () => {
   const { DB } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   let r = await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "applebees", k: "worked", v: 14 } }), env);
   assert.equal(r.status, 200);
   r = await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "applebees", k: "line", m: 30 } }), env);
@@ -65,7 +65,7 @@ test("a report shows up in the state at once, with the community total", async (
 
 test("the same report from the same caller within 10 minutes counts once", async () => {
   const { DB, db } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   for (let i = 0; i < 3; i++) await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "away" } }), env);
   await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "away" }, ip: "198.51.100.9" }), env);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM reports").get().n, 2);
@@ -73,7 +73,7 @@ test("the same report from the same caller within 10 minutes counts once", async
 
 test("a caller is cut off after the daily report limit", async () => {
   const { DB } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   let last;
   for (let i = 0; i <= LIMITS.reportsPerDay; i++) {
     last = await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-" + i, o: "a", k: "worked" } }), env);
@@ -83,7 +83,7 @@ test("a caller is cut off after the daily report limit", async () => {
 
 test("the IP address is never stored, only a salted hash, and the salt is per day", async () => {
   const { DB, db } = d1();
-  await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "worked" } }), { DB });
+  await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "worked" } }), { DB, OPEN_ALWAYS: "1" });
   const row = db.prepare("SELECT * FROM reports").get();
   assert.ok(row.h && !String(row.h).includes("203.0.113.7"));
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM salt").get().n, 1);
@@ -91,7 +91,7 @@ test("the IP address is never stored, only a salted hash, and the salt is per da
 
 test("an override set by hand reaches the state within five minutes", async () => {
   const { DB, db } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   await worker.fetch(req("/v1/state"), env); // builds the summary
   db.prepare("INSERT INTO overrides (id, status, note, ts) VALUES ('golden-corral', 'dead', 'no FM store', 0)").run();
   db.prepare("UPDATE blob SET ts = ts - ?").run(LIMITS.staleMs + 1000);
@@ -101,7 +101,7 @@ test("an override set by hand reaches the state within five minutes", async () =
 
 test("tips are stored and limited per caller", async () => {
   const { DB, db } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   for (let i = 0; i < LIMITS.tipsPerDay; i++) {
     const r = await worker.fetch(req("/v1/tip", { method: "POST", body: { name: "Diner " + i, offer: "free pie" } }), env);
     assert.equal(r.status, 200);
@@ -113,8 +113,25 @@ test("tips are stored and limited per caller", async () => {
 
 test("bad input gets a 400, unknown paths a 404, preflight a 204", async () => {
   const { DB } = d1();
-  const env = { DB };
+  const env = { DB, OPEN_ALWAYS: "1" };
   assert.equal((await worker.fetch(req("/v1/report", { method: "POST", body: { p: "x" } }), env)).status, 400);
   assert.equal((await worker.fetch(req("/nope"), env)).status, 404);
   assert.equal((await worker.fetch(req("/v1/report", { method: "OPTIONS" }), env)).status, 204);
+});
+
+test("outside the opening window both POST routes answer 410 and write nothing", async () => {
+  const { db, DB } = d1();
+  const env = { DB };
+  const real = Date.now;
+  try {
+    for (const at of [OPEN.from - 1, OPEN.to]) {
+      Date.now = () => at;
+      assert.equal((await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "worked" } }), env)).status, 410);
+      assert.equal((await worker.fetch(req("/v1/tip", { method: "POST", body: { name: "x", offer: "y" } }), env)).status, 410);
+    }
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM reports").get().n, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM tips").get().n, 0);
+    Date.now = () => OPEN.from;
+    assert.equal((await worker.fetch(req("/v1/report", { method: "POST", body: { p: "p-1", o: "a", k: "worked" } }), env)).status, 200);
+  } finally { Date.now = real; }
 });

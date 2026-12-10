@@ -1,0 +1,6 @@
+{"generated_at": "2026-12-07T12:00:00Z", "programs": [
+  {"id": "vigil", "state": "constructor"},
+  {"id": "cordon", "state": "toString"},
+  {"id": "elements", "state": "__proto__"},
+  {"id": "blackout", "state": "fresh"}
+]}

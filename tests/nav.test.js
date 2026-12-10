@@ -415,6 +415,17 @@ test("v2.0: with data-health=\"on\", opening the menu reads COP's health once, w
   } finally { await t.close(); }
 });
 
+test("v2.5.2: a health state that is an Object property name (constructor, toString, __proto__) draws no dot and no error", async () => {
+  const t = await open({ ...HEALTH, health: "cop-health-hostile.json" });
+  try {
+    await btn(t.page).click();
+    await t.page.locator(".tic-house-fnote:not([hidden])").waitFor();
+    const d = await dots(t.page);
+    assert.deepEqual(d.map((x) => x.id), ["blackout"], "only the real state draws a dot");
+    assert.deepEqual(t.errors.filter((e) => e.startsWith("pageerror")), [], "no script errors");
+  } finally { await t.close(); }
+});
+
 test("v2.0: without data-health the bar asks COP for nothing, and shows no dots", async () => {
   const t = await open({ health: "cop-health-nav.json" });
   try {

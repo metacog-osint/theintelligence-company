@@ -16,6 +16,10 @@ export const ORIGINS = [
 export const KINDS = ["worked", "away", "out", "line"];
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const HOUR = 3600e3, DAY = 24 * HOUR;
+// Reports and tips are taken only around the day (UTC). Outside it both POST routes answer 410.
+// OPEN_ALWAYS="1" in env keeps them open (the tests use it).
+export const OPEN = { from: Date.UTC(2027, 10, 4), to: Date.UTC(2027, 10, 13) };
+export const isOpen = (t, env) => (env && env.OPEN_ALWAYS === "1") || (t >= OPEN.from && t < OPEN.to);
 export const LIMITS = { reportsPerDay: 60, tipsPerDay: 5, repeatMs: 10 * 60e3, eventsMs: 12 * HOUR, staleMs: 5 * 60e3 };
 
 export function validReport(b) {
@@ -131,6 +135,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
       if (url.pathname === "/v1/state" && req.method === "GET") return await state(env, cors, t);
+      if ((url.pathname === "/v1/report" || url.pathname === "/v1/tip") && req.method === "POST" && !isOpen(t, env))
+        return json({ error: "closed until " + new Date(OPEN.from).toISOString().slice(0, 10) }, 410, cors);
       if (url.pathname === "/v1/report" && req.method === "POST") return await report(req, env, cors, t);
       if (url.pathname === "/v1/tip" && req.method === "POST") return await tip(req, env, cors, t);
       if (url.pathname === "/") return json({ service: "Veterans Day 2026 field reports", ok: true }, 200, cors);
