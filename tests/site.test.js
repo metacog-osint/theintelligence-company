@@ -394,10 +394,16 @@ test("wording the notes rule out stays out (GNSS, Moorhead, Minnesota, 25-year)"
   }
 });
 
-test("Every program is one closed list that names every row and opens in place (20 Nov 2026)", () => {
-  const fold = /<details class="plist-fold">([\s\S]*?)<\/details>/.exec(INDEX);
-  assert.ok(fold, "the program list is a <details>");
-  assert.ok(!/<details class="plist-fold"[^>]*\bopen\b/.test(INDEX), "it starts closed");
+test("Every program is one list, open by default and grouped by the drawing's layers, that names every row (8 Dec 2026)", () => {
+  const fold = /<details class="plist-fold" open>([\s\S]*?)<\/details>/.exec(INDEX);
+  assert.ok(fold, "the program list is a <details> that starts open");
+  const heads = [...fold[1].matchAll(/<h3 class="label pgroup-h">([^<]+)<\/h3>\s*<ul class="plist">([\s\S]*?)<\/ul>/g)];
+  assert.ok(heads.length > 1, "it is grouped by layer");
+  for (const [, head, ul] of heads) {
+    const names = [...ul.matchAll(/data-layer-name="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(names.length && names.every((n) => n === head), `the ${head} group holds only its own layer's programs`);
+  }
+  assert.equal(new Set(heads.map((h) => h[1])).size, heads.length, "each layer heads one group");
   const rows = (fold[1].match(/<li\b/g) || []).length;
   assert.equal(Number(/class="plist-n">(\d+)</.exec(fold[1])[1]), rows, "the count in its summary matches its rows");
 });
