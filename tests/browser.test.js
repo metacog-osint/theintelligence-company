@@ -518,7 +518,7 @@ describe("the 404 page", () => {
       assert.equal(await t.page.title(), "Page not found · The Intelligence Company");
       const font = await t.page.$eval("h1", (h) => getComputedStyle(h).fontFamily);
       assert.match(font, /Newsreader/, "the stylesheet and fonts loaded from an absolute path");
-      assert.equal(await t.page.locator(".plist li a").count(), productList(read("site/index.html")).length);
+      assert.equal(await t.page.locator(".plist li a:not(.p-src)").count(), productList(read("site/index.html")).length);
       assert.deepEqual(t.errors.filter((e) => !/status of 404/.test(e)), [], "only the page's own 404");
       assert.equal(await sideways(t.page), 0);
     } finally { await t.close(); }

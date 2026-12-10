@@ -115,7 +115,7 @@ test("the committed page is the generator's output: only the records' figures di
 
 test("the working rules on the sheet are the home page's own list, word for word", () => {
   const list = /<ol class="standards">([\s\S]*?)<\/ol>/.exec(INDEX)[1];
-  const home = [...list.matchAll(/<h3>([^<]+)<\/h3><p>([^<]+)<\/p>/g)].map((m) => `<li><strong>${m[1]}.</strong> ${m[2]}</li>`);
+  const home = [...list.matchAll(/<h([34])>([^<]+)<\/h\1><p>([^<]+)<\/p>/g)].map((m) => `<li><strong>${m[2]}.</strong> ${m[3]}</li>`);
   assert.ok(home.length >= 3);
   for (const li of home) assert.ok(PAGE.includes(li), `the sheet carries: ${li}`);
 });
