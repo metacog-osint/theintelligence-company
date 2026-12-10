@@ -42,8 +42,8 @@ export function hubInputs(root = ROOT) {
   vm.runInNewContext(read(root, "site/status/status.js"), { window: status });
   const list = /<ol class="standards">([\s\S]*?)<\/ol>/.exec(read(root, "site/index.html"));
   if (!list) throw new Error("site/index.html: no <ol class=\"standards\"> to take the working rules from");
-  const standards = [...list[1].matchAll(/<h3>([^<]+)<\/h3><p>([^<]+)<\/p>/g)].map((m) => ({ rule: m[1], text: m[2] }));
-  if (!standards.length) throw new Error("site/index.html: the standards list has no <h3>…</h3><p>…</p> items");
+  const standards = [...list[1].matchAll(/<h([34])>([^<]+)<\/h\1><p>([^<]+)<\/p>/g)].map((m) => ({ rule: m[2], text: m[3] }));
+  if (!standards.length) throw new Error("site/index.html: the standards list has no <h3> or <h4> rule with its <p> items");
   return {
     registry: JSON.parse(read(root, "tests/fixtures/kit-registry-layers.json")),
     programs: plain(nav.TicNav.programs),

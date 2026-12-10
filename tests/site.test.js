@@ -78,6 +78,17 @@ test("COP is described the same way in the house bar and on the hub (15 Nov 2026
   for (const s of [cop.label, cop.short, cop.long]) assert.ok(!/\b(check|checks|verif)/i.test(s.replace("checked by Verdict", "")), s);
 });
 
+test("each program row links to its own section of /sources/, named for the program (10 Dec 2026)", () => {
+  const SOURCES = read("site/sources/index.html");
+  for (const p of productList(INDEX)) {
+    const m = /<a class="p-src" href="\/sources\/#(src-[a-z0-9]+)" aria-label="([^"]+)">Sources and processing<\/a>$/.exec(p.a);
+    assert.ok(m, `${p.name}: the row ends with its Sources and processing link`);
+    assert.ok(SOURCES.includes(`id="${m[1]}"`), `${p.name}: /sources/ has #${m[1]}`);
+    assert.ok(new RegExp(`<h2 class="tagging-h" id="${m[1]}">${p.name}</h2>`).test(SOURCES), `${p.name}: #${m[1]} heads that program`);
+    assert.equal(m[2], `${p.name}: sources and processing`);
+  }
+});
+
 test("404.html's product list is the home page's, link for link and in the same order", () => {
   const home = productList(INDEX).map((p) => p.a);
   const nf = productList(NOT_FOUND).map((p) => p.a);

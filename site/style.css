@@ -146,7 +146,12 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 @media (max-width: 760px) { .pindex { columns: 1; } }
 .plist { list-style: none; padding: 0; }
 .plist a { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr) 11.5rem; gap: 8px 32px; align-items: baseline;
-  padding: 24px 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
+  padding: 24px 0; text-decoration: none; color: var(--ink); }
+.plist li { border-bottom: 1px solid var(--rule); }
+/* Each row's link to its program on /sources/: what it reads, how often, and under which terms. */
+.plist li a.p-src { display: inline-block; min-height: 24px; margin: -8px 0 12px; padding: 2px 0; font: 400 13px/1.4 var(--mono);
+  color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
+.plist li a.p-src:hover { color: var(--acc); }
 .plist a:hover .p-name { color: var(--acc); }
 .p-name { font: 500 26px/1.2 var(--serif); }
 .p-what { color: var(--body); font-size: 16px; }
