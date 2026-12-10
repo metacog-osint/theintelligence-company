@@ -31,14 +31,22 @@ test("tic-time: a Zulu date in September reads Sep, as the year form does", () =
 
 test("tic-time: a non-English browser still gets English, Gregorian dates and Latin digits", () => {
   for (const [zone, lang] of [["Europe/Berlin", "de-DE"], ["Asia/Tehran", "fa-IR"], ["Asia/Shanghai", "zh-CN"]]) {
-    const s = loadTime(zone, lang).format("2027-01-15T18:05:00Z");
+    const s = loadTime(zone, lang).format("2027-01-15T18:05:00Z", { year: false });
     assert.match(s, /^Jan 1[56], \d{1,2}:\d{2}/, `${lang}: ${s}`);
     assert.ok(/^[\x20-\x7e ]+$/.test(s), `${lang}: only ASCII text in ${JSON.stringify(s)}`);
   }
 });
 
 test("tic-time: an English browser keeps its own order", () => {
-  assert.equal(loadTime("America/Chicago", "en-US").format("2027-01-15T18:05:00Z").replace(/ /g, " "), "Jan 15, 12:05 PM CST");
+  assert.equal(loadTime("America/Chicago", "en-US").format("2027-01-15T18:05:00Z", { year: false }).replace(/ /g, " "), "Jan 15, 12:05 PM CST");
+});
+
+test("tic-time: a date outside the current year says the year, unless year: false", () => {
+  const t = loadTime("UTC", "en-US");
+  const y = new Date().getUTCFullYear();
+  assert.match(t.format(`${y - 1}-03-08T16:00:00Z`, { time: false }), new RegExp(`${y - 1}`));
+  assert.doesNotMatch(t.format(`${y}-03-08T16:00:00Z`, { time: false }), new RegExp(`${y}`));
+  assert.doesNotMatch(t.format(`${y - 1}-03-08T16:00:00Z`, { time: false, year: false }), new RegExp(`${y - 1}`));
 });
 
 // tic-related's link rules, from the module in a bare window.
