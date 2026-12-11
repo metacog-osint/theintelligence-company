@@ -52,7 +52,7 @@ test("COP's watchdog runs every three hours at :00, apart from COP's build", () 
   assert.deepEqual(watch.minutes, [0]);
   assert.deepEqual(watch.hours, [1, 4, 7, 10, 13, 16, 19, 22]);
   assert.deepEqual(due(JOBS, at(0, 4)).map((j) => `${j.repo} ${j.workflow}`), ["metacog-osint/cop watch.yml"]);
-  assert.deepEqual(due(JOBS, at(0, 6)).map((j) => j.repo), []);
+  assert.deepEqual(due(JOBS, at(0, 6)).map((j) => j.workflow), ["swx.yml"]);   // 06:00 is Noisefloor's space weather file
   assert.deepEqual(due(JOBS, at(20, 4)).map((j) => j.workflow), ["build.yml"]);
 });
 
@@ -227,7 +227,7 @@ test("Relief runs every six hours, at :00 past 02, 08, 14 and 20 UTC", () => {
   assert.deepEqual(r.minutes, [0]);
   assert.deepEqual(r.hours, [2, 8, 14, 20]);
   assert.deepEqual(due(JOBS, at(0, 8)).map((j) => j.repo), ["metacog-osint/relief"]);
-  assert.deepEqual(due(JOBS, at(0, 9)).map((j) => j.repo), []);
+  assert.deepEqual(due(JOBS, at(0, 9)).map((j) => j.workflow), ["swx.yml"]);   // 09:00 is Noisefloor's space weather file
 });
 
 test("Noisefloor's ground ROTI day job runs at :30 from 09 to 13 UTC and at 16:30 and 22:30", () => {
@@ -286,12 +286,26 @@ test("the ESA ionosphere capture starts once every UTC hour, in a slot no other 
 test("Noisefloor's space weather file starts once in each of 19 UTC hours, never twice, in a slot no other job has", () => {
   const swx = JOBS.filter((j) => j.workflow === "swx.yml");
   assert.ok(swx.length && swx.every((j) => j.repo === "metacog-osint/noise-floor" && j.ref === "main"));
-  const none = [4, 8, 10, 13, 14];   // no free 5-minute slot in these hours
-  const odd = { 1: 20, 16: 50, 22: 50, 2: 55, 7: 55, 19: 55, 20: 55 };
+  const SLOTS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  const full = [4, 8, 10, 13, 14];   // every 5-minute slot in these hours is another job's
+  const minute = { 3: 30, 5: 0, 6: 0, 7: 20, 9: 0, 11: 0, 12: 0, 15: 0, 20: 55, 21: 30 };   // :50 in the other hours
+  const others = JOBS.filter((j) => j.workflow !== "swx.yml");
+  const startTimes = [];
   for (let h = 0; h < 24; h++) {
-    const starts = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].filter((m) => due(swx, at(m, h)).length > 0);
-    assert.deepEqual(starts, none.includes(h) ? [] : [odd[h] ?? 0], `hour ${h}`);
+    const starts = SLOTS.filter((m) => due(swx, at(m, h)).length > 0);
+    assert.deepEqual(starts, full.includes(h) ? [] : [minute[h] ?? 50], `hour ${h}`);
+    for (const m of starts) {
+      assert.equal(due(JOBS, at(m, h)).length, 1, `hour ${h} shares its slot`);
+      startTimes.push(h * 60 + m);
+    }
+    // An hour is left out only when it has no free slot at all.
+    if (full.includes(h)) assert.ok(SLOTS.every((m) => due(others, at(m, h)).length > 0), `hour ${h} has a free slot`);
   }
+  // Readers drop the file at three hours old, so no two starts in a row are further apart than that.
+  const gaps = startTimes.map((t, i) => (startTimes[(i + 1) % startTimes.length] - t + 1440) % 1440);
+  assert.equal(Math.max(...gaps), 180);                 // 12:00 to 15:00, across the two full hours
+  assert.equal(gaps.filter((g) => g > 120).length, 1);  // every other pair is two hours apart or less
+  assert.ok(Math.min(...gaps) >= 30);                   // and never back to back
 });
 
 // Retries and the Healthchecks report (17 Nov 2026, Workers Paid). No real waits: sleep is replaced.
