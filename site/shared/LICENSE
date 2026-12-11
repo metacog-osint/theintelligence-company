@@ -3,8 +3,8 @@ MIT License
 Copyright (c) 2026 The Intelligence Company
 
 This licence covers The Intelligence Company's shared site files: tic-area.js, tic-fold.js, tic-fold.css,
-tic-nav.js, tic-nav.css, tic-related.js, tic-related.css, tic-shell.css, tic-tabs.js, tic-tabs.css,
-tic-time.js and tic-time.css, in this folder and in every repository they are copied into.
+tic-nav.js, tic-nav.css, tic-related.js, tic-related.css, tic-shell.css, tic-swx.js, tic-swx.css, tic-tabs.js,
+tic-tabs.css, tic-time.js and tic-time.css, in this folder and in every repository they are copied into.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
