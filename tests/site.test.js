@@ -17,7 +17,7 @@ const NAV = ticNav();
 const OE = oe();
 const HTML_PAGES = { "index.html": INDEX, "404.html": NOT_FOUND };
 const SCRIPTS = Object.fromEntries(["site.js", "oe/oe.js", "shared/tic-nav.js", "shared/tic-time.js",
-  "shared/tic-related.js", "shared/tic-tabs.js", "shared/tic-fold.js", "shared/tic-area.js"]
+  "shared/tic-related.js", "shared/tic-tabs.js", "shared/tic-fold.js", "shared/tic-area.js", "shared/tic-swx.js"]
   .map((f) => [f, read("site/" + f)]));
 const byHref = (a, b) => a.href.localeCompare(b.href);
 const STATUS_WORDS = { live: "Live", beta: "Beta", invite: "Invite only" };
@@ -377,7 +377,11 @@ test("the shared files' version lines match the versions they report", () => {
   assert.equal(/tic-fold\.js v([\d.]+)/.exec(fold)[1], /TicFold = \{ version: "([\d.]+)"/.exec(fold)[1],
     "tic-fold.js header vs TicFold.version");
   assert.match(SCRIPTS["shared/tic-area.js"], /^\/\*! tic-area\.js v\d+\.\d+ /, "tic-area.js version line");
-  for (const css of ["shared/tic-nav.css", "shared/tic-time.css", "shared/tic-related.css", "shared/tic-tabs.css", "shared/tic-fold.css"]) {
+  const swx = SCRIPTS["shared/tic-swx.js"];
+  assert.equal(/tic-swx\.js v([\d.]+)/.exec(swx)[1], /TicSwx = \{ version: "([\d.]+)"/.exec(swx)[1],
+    "tic-swx.js header vs TicSwx.version");
+  for (const css of ["shared/tic-nav.css", "shared/tic-time.css", "shared/tic-related.css", "shared/tic-tabs.css", "shared/tic-fold.css",
+    "shared/tic-swx.css"]) {
     assert.match(read("site/" + css), /^\/\*! tic-[a-z]+\.css v\d+\.\d+/, css);
   }
 });
