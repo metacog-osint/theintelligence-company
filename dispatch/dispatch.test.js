@@ -283,6 +283,17 @@ test("the ESA ionosphere capture starts once every UTC hour, in a slot no other 
   }
 });
 
+test("Noisefloor's space weather file starts once in each of 19 UTC hours, never twice, in a slot no other job has", () => {
+  const swx = JOBS.filter((j) => j.workflow === "swx.yml");
+  assert.ok(swx.length && swx.every((j) => j.repo === "metacog-osint/noise-floor" && j.ref === "main"));
+  const none = [4, 8, 10, 13, 14];   // no free 5-minute slot in these hours
+  const odd = { 1: 20, 16: 50, 22: 50, 2: 55, 7: 55, 19: 55, 20: 55 };
+  for (let h = 0; h < 24; h++) {
+    const starts = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].filter((m) => due(swx, at(m, h)).length > 0);
+    assert.deepEqual(starts, none.includes(h) ? [] : [odd[h] ?? 0], `hour ${h}`);
+  }
+});
+
 // Retries and the Healthchecks report (17 Nov 2026, Workers Paid). No real waits: sleep is replaced.
 const noSleep = { sleep: async () => {}, delays: [1, 2] };
 const oneJob = [{ repo: "o/a", workflow: "x.yml", ref: "main", minutes: [5] }];
