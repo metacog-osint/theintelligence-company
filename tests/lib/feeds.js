@@ -1,11 +1,14 @@
-// The fourteen feeds the hub reads, what it needs from each, and sample copies for the browser tests.
+// The fifteen feeds the hub reads, what it needs from each, and sample copies for the browser tests.
 // SHAPES lists exactly the fields site.js and oe/oe.js read, so the samples and the live feeds are checked against the
 // same thing: check-live.js runs these on the real feeds, and the browser tests run them on the samples.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT, feedUrls } from "./source.js";
 
-export const URLS = feedUrls(); // NOISEFLOOR, WATCHFLOOR, VIGIL, COP_HEALTH, ELEMENTS_FEED, CORDON_FEED, VIS_FEED, BLACKOUT_FEED,
+// The space weather line's file is named in the shared module that draws it (tic-swx.js), not in site.js.
+const SWX_SRC = readFileSync(path.join(ROOT, "site", "shared", "tic-swx.js"), "utf8");
+const SWX_URL = /var NF = "(https:[^"]+)"/.exec(SWX_SRC)[1] + /var FILE = NF \+ "([^"]+)"/.exec(SWX_SRC)[1];
+export const URLS = { ...feedUrls(), SWX: SWX_URL }; // NOISEFLOOR, WATCHFLOOR, VIGIL, COP_HEALTH, ELEMENTS_FEED, CORDON_FEED, VIS_FEED, BLACKOUT_FEED,
 // HEADWIND_FEED, ORBIT_FEED, LAUNCH_FEED, UNDERTOW_FEED, WAKE_FEED, RELIEF_FEED
 // The samples' clock: every time in tests/fixtures is set relative to this moment (12:00 PM CST, 7 Nov 2026).
 export const NOW = new Date("2026-11-07T18:00:00Z");
@@ -87,6 +90,21 @@ export const SHAPES = {
     need(Array.isArray(d.points) && d.points.every((p) => Array.isArray(p) && isNum(p[0]) && isNum(p[1])),
       "points: a list of [longitude, latitude]"),
   ],
+  // Noisefloor's current space weather file (contract nf-swx/1), for the line under Noisefloor's Latest item. These
+  // are the keys tic-swx.js cannot draw a line without; it tolerates every other key being absent.
+  SWX: (d) => {
+    const sc = d.scales && typeof d.scales === "object" ? d.scales : {};
+    const lvl = (v) => v === null || (Number.isInteger(v) && v >= 0 && v <= 5);
+    return [
+      need(/^nf-swx\/1(\.|$)/.test(d.contract || ""), "contract: nf-swx/1"),
+      need(isTime(d.generated), "generated: when the file was built"),
+      need(isNum(d.valid_for_s) && d.valid_for_s > 0, "valid_for_s: how long a reading stands, in seconds"),
+      ...["G", "R", "S"].map((k) => need(sc[k] && lvl(sc[k].now), `scales.${k}.now: NOAA's level, 0 to 5, or null when not read`)),
+      need(Array.isArray(d.sources) && d.sources.some((s) => s && s.id === "noaa-swpc" && typeof s.stale === "boolean"),
+        "sources: a noaa-swpc entry with stale true or false"),
+      need(Array.isArray(d.advisories) || text(d.advisories_state), "advisories: a list, or advisories_state saying why not"),
+    ];
+  },
   // Verdict's ledger counts, for the Today band's Verdict tile (GitHub Pages, about 3 KB).
   VERDICT_SCORES: (v) => [
     need(Number.isInteger(v.registered) && v.registered >= 0, "registered: forecasts on the ledger, a whole number"),
@@ -106,7 +124,7 @@ const FILES = { NOISEFLOOR: "noisefloor-board.json", WATCHFLOOR: "watchfloor-sum
   COP_HEALTH: "cop-health.json", COP_POINTS: "cop-home-points.json", COP_DIRECTION: "cop-direction.json", VIS_FEED: "vis-feed.json",
   BLACKOUT_FEED: "blackout-feed.json", HEADWIND_FEED: "headwind-feed.json",
   ORBIT_FEED: "orbit-feed.json", LAUNCH_FEED: "launch-feed.json", UNDERTOW_FEED: "undertow-feed.json", WAKE_FEED: "wake-feed.json", RELIEF_FEED: "relief-feed.json",
-  VERDICT_SCORES: "verdict-scores.json" };
+  VERDICT_SCORES: "verdict-scores.json", SWX: "noisefloor-swx.json" };
 export function sample(name) {
   return JSON.parse(readFileSync(path.join(ROOT, "tests", "fixtures", FILES[name]), "utf8"));
 }
