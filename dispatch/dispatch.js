@@ -113,6 +113,20 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [30], hours: [4, 6] },
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [55], hours: [8] },
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [50], hours: [14, 20] },
+  // Noisefloor's current space weather file (swx.yml, contract nf-swx/1): each start rebuilds and redeploys the site
+  // with a fresh read of NOAA SWPC, and readers treat a file older than three hours as "no current reading". swx.yml
+  // has no cron of its own, so these starts are its only clock. One start in each of 19 UTC hours: no minute is free
+  // in every hour, and 04, 08, 10, 13 and 14 UTC have all twelve slots taken, so they get none. :50 from 16 to 19 and
+  // from 22 to 02, :00 at 05, 06, 09, 11, 12 and 15, :30 at 03 and 21, :20 at 07, :55 at 20 (the only free slot in 06,
+  // 12, 16, 20 and 22 is the one used). Starts are 35 to 120 minutes apart, except 12:00 to 15:00: the file reaches
+  // three hours old for a few minutes after 15:00 unless another Noisefloor deploy lands in between.
+  // swx.yml's concurrency group queues a start that meets a running one. Public repo, so its minutes are free.
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [50],
+    hours: [0, 1, 2, 16, 17, 18, 19, 22, 23] },
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [0], hours: [5, 6, 9, 11, 12, 15] },
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [30], hours: [3, 21] },
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [20], hours: [7] },
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [55], hours: [20] },
 ];
 
 // The jobs due at this minute. The caller passes the cron's slot time, not when it woke, so a late start still
