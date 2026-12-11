@@ -152,7 +152,7 @@ test("the line: three scales in words, no advisory, the read time in the viewer'
     const line = t.page.locator("#swx");
     await line.waitFor({ state: "visible" });
     const text = squash(await line.innerText());
-    assert.match(text, /^Space weather now · Geomagnetic storm: below G1 · Radio blackout: below R1 · Solar radiation storm: below S1 · No ICAO aviation advisory in force · NOAA scales read .+ C[SD]T · Space weather on Noisefloor ↗/);
+    assert.match(text, /^Space weather now · Geomagnetic storm: below G1 · Radio blackout: below R1 · Solar radiation storm: below S1 · No ICAO aviation advisory in force · NOAA scales read \d{1,2}:\d{2} [AP]M C[SD]T · Space weather on Noisefloor ↗/);
     const when = line.locator("time");
     assert.match(await when.getAttribute("datetime"), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
     const a = line.locator("a");
@@ -228,10 +228,16 @@ test("a line on screen is hidden when its reading passes its time, and comes bac
     assert.equal(t.swxHits.n, 1);
     // Once the retry gap has passed, a check reads the file again and the newer reading shows.
     age = 5;
-    await t.page.evaluate(() => { const real = Date.now; Date.now = () => real() + 16 * 60e3; });
+    await t.page.evaluate(() => {
+      const real = Date.now; Date.now = () => real() + 16 * 60e3;
+      const fetched = window.fetch; window.asked = [];
+      window.fetch = (url, init) => { window.asked.push({ url, cache: init.cache, credentials: init.credentials }); return fetched(url, init); };
+    });
     await t.page.evaluate(() => window.TicSwx._check());
     await line.waitFor({ state: "visible" });
     assert.equal(t.swxHits.n, 2);
+    assert.deepEqual(await t.page.evaluate(() => window.asked), [{ url: NF + "/data/swx/current.json", cache: "no-cache", credentials: "omit" }],
+      "a read checks the browser's copy with the server and sends no cookies");
     assert.match(squash(await line.innerText()), /^Space weather now · Geomagnetic storm: below G1/);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
@@ -247,9 +253,9 @@ test("without tic-time.js the time reads in UTC; changing the time setting redra
   const t = await openModulePage(browser, { body: LINE, modules: MODS, swx: live(), timezoneId: "America/Chicago" });
   try {
     await t.page.locator("#swx").waitFor({ state: "visible" });
-    assert.match(await t.page.locator("#swx time").textContent(), /C[SD]T$/);
+    assert.match(await t.page.locator("#swx time").textContent(), /^\d{1,2}:\d{2} [AP]M C[SD]T$/);
     await t.page.evaluate(() => window.TicTime.set({ zone: "UTC" }));
-    assert.match(await t.page.locator("#swx time").textContent(), /Z$/);
+    assert.match(await t.page.locator("#swx time").textContent(), /^\d{2}:\d{2}Z$/);
   } finally { await t.close(); }
 });
 

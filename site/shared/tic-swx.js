@@ -6,7 +6,7 @@
  *
  *  It reads Noisefloor's current space weather file (contract nf-swx/1, data/swx/current.json: NOAA SWPC's scales
  *  and the ICAO space weather centres' advisories, rebuilt about once an hour) once when the script runs, without
- *  cookies. The site's CSP connect-src must allow https://noisefloor.theintelligence.company.
+ *  cookies, and always checks a cached copy with the server first. The site's CSP connect-src must allow https://noisefloor.theintelligence.company.
  *
  *  Use: an empty, hidden element where the line goes. It may be a <p> or a <div>: only inline content goes in.
  *    <p data-tic-swx hidden></p>
@@ -18,7 +18,9 @@
  *
  *  What it shows: for each NOAA scale its name in words and the level now, in the file's own text ("below G1",
  *  "G3 (strong)"), with the highest level of the last 24 hours when that was higher; then whether an ICAO centre has
- *  an advisory in force; then when the file was read from NOAA, through tic-time.js when the page has it.
+ *  an advisory in force; then when the file was read from NOAA: the time alone, in the viewer's zone and named,
+ *  through tic-time.js when the page has it (a line on screen is never more than three hours old), or the date and
+ *  time in UTC without it.
  *
  *  What it never shows: a reading past its time. The element stays hidden when the file is older than its own
  *  valid_for_s (three hours), when the file marks NOAA's data stale, when NOAA's levels could not be read, when the
@@ -124,7 +126,9 @@
       lastRead = Date.now();
       var ctl = "AbortController" in window ? new AbortController() : null;
       var stop = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
-      var opts = { credentials: "omit" };
+      // no-cache: the browser checks its copy with Noisefloor before using it (the file may be served from a
+      // browser's cache for up to an hour after it has been replaced), and gets a short "not modified" when it is current.
+      var opts = { credentials: "omit", cache: "no-cache" };
       if (ctl) opts.signal = ctl.signal;
       var p = fetch(FILE, opts).then(function (r) {
         if (stop) clearTimeout(stop);
@@ -160,7 +164,7 @@
     }
     if (opts.effect && m.effects[opts.effect]) kids.push(sep(), el("span", "tic-swx-fx", [m.effects[opts.effect]]));
     kids.push(sep(), el("span", "tic-swx-src", ["NOAA scales read ",
-      el("time", "tic-swx-when", [m.generated.replace("T", " ").slice(0, 16) + " UTC"], { datetime: m.generated, "data-tic": "datetime" })]));
+      el("time", "tic-swx-when", [m.generated.replace("T", " ").slice(0, 16) + " UTC"], { datetime: m.generated, "data-tic": "time" })]));
     if (opts.link !== false) {
       var away = window.location.origin !== NF;
       kids.push(sep(), el("a", "tic-swx-open", away
