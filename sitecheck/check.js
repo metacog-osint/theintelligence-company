@@ -71,12 +71,19 @@ export function judge(site, seen) {
   const warnings = [];
   const declared = seen.error ? null : declaredSelector(seen.declared);
   if (seen.error) problems.push(`did not load: ${seen.error}`);
-  else if (seen.status !== 200) problems.push(`HTTP ${seen.status}`);
+  // 304 is the browser's own cache confirming the page it already holds: a retry in the same browser gets it.
+  else if (seen.status !== 200 && seen.status !== 304) problems.push(`HTTP ${seen.status}`);
   if (!seen.error) {
     if (seen.page_errors && seen.page_errors.length) problems.push(`script error: ${seen.page_errors[0]}`);
     if (site.house !== false && seen.probe && !seen.probe.house_bar) problems.push("house bar missing (its scripts may not have run)");
+    // A map needs WebGL. When the check's own browser has none, a missing map says nothing about the site, so it is a
+    // warning, not a failure (13 Dec 2026: COP, Blackout and Launch failed together with no change to any of them,
+    // and Orbit's globe logged that WebGL was missing in the same run).
+    const noGl = !!seen.probe && seen.probe.webgl === false;
     if (site.expect && seen.probe && !seen.probe.expect) {
-      if (MAP_SELECTOR.test(site.expect) && drew(seen.probe.map)) {
+      if (MAP_SELECTOR.test(site.expect) && noGl) {
+        warnings.push(`no ${site.expect}, but the check's browser has no WebGL, so the map could not be judged`);
+      } else if (MAP_SELECTOR.test(site.expect) && drew(seen.probe.map)) {
         warnings.push(`check may be out of date: no ${site.expect}, but a map drew (${seen.probe.map.selector}); update sites.js`);
       } else {
         problems.push(`no ${site.expect} (the map or chart did not draw)`);
@@ -88,7 +95,11 @@ export function judge(site, seen) {
     } else if (declared && seen.probe && seen.probe.declared_invalid) {
       problems.push(`data-sitecheck is not a valid selector: ${clip(declared)}`);
     } else if (declared && seen.probe && !seen.probe.declared) {
-      problems.push(`no ${clip(declared)} (named by the page's data-sitecheck, did not draw)`);
+      if (MAP_SELECTOR.test(declared) && noGl) {
+        warnings.push(`no ${clip(declared)} (named by the page's data-sitecheck), but the check's browser has no WebGL`);
+      } else {
+        problems.push(`no ${clip(declared)} (named by the page's data-sitecheck, did not draw)`);
+      }
     } else if (!declared && site.draws && seen.probe) {
       problems.push("data-sitecheck missing from the page");
     }

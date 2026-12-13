@@ -154,8 +154,8 @@ test("a map drew only when it has a visible size: an empty or tiny canvas does n
   assert.equal(r.warnings.length, 1);
 });
 
-// A stand-in page for probe(): elements are [selector, width, height].
-function withPage(elements, fn) {
+// A stand-in page for probe(): elements are [selector, width, height]. Its browser has WebGL unless gl is false.
+function withPage(elements, fn, gl = true) {
   const el = ([sel, width, height]) => ({ sel, getBoundingClientRect: () => ({ width, height }) });
   const all = elements.map(el);
   const saved = globalThis.document;
@@ -164,6 +164,7 @@ function withPage(elements, fn) {
     body: { innerText: "text" },
     querySelector: (s) => all.find((e) => e.sel === s) || null,
     querySelectorAll: (s) => all.filter((e) => e.sel === s),
+    createElement: () => ({ getContext: () => (gl ? {} : null) }),
   };
   try {
     return fn();
@@ -184,6 +185,8 @@ test("probe() reports the first map element with a visible size, else the first 
   const seen = withPage([[".tic-house", 1366, 34], ["canvas", 0, 0]], () => probe(".maplibregl-map", MIN_MAP_PX));
   assert.equal(seen.house_bar, true);
   assert.equal(judge(mapSite, { ...good, probe: seen }).ok, false, "the real probe() and judge(): a 0 x 0 canvas fails");
+  assert.equal(seen.webgl, true);
+  assert.equal(withPage([[".tic-house", 1366, 34]], () => probe(null, MIN_MAP_PX), false).webgl, false);
 });
 
 // A passing result that needed two tries, as checkAll returns it.
@@ -289,4 +292,22 @@ test("declared() reads the first data-sitecheck; probe() reports a bad selector 
     if (saved === undefined) delete globalThis.document;
     else globalThis.document = saved;
   }
+});
+
+test("a browser with no WebGL can't judge a map, so a missing map is a warning there (13 Dec 2026)", () => {
+  const noGl = { ...good, probe: { ...good.probe, expect: false, declared: false, webgl: false } };
+  const r = judge(mapSite, { ...noGl, declared: ".maplibregl-map" });
+  assert.equal(r.ok, true);
+  assert.equal(r.warnings.length, 2);
+  assert.match(r.warnings[0], /no WebGL/);
+  // With WebGL, or with no reading of it, a missing map still fails.
+  assert.equal(judge(mapSite, { ...noGl, probe: { ...noGl.probe, webgl: true } }).ok, false);
+  const { webgl, ...older } = noGl.probe;
+  assert.equal(judge(mapSite, { ...noGl, probe: older }).ok, false);
+  // A non-map element is still held to its selector.
+  assert.equal(judge({ ...site, expect: "#table" }, noGl).ok, false);
+});
+
+test("a 304 from the browser's own cache is a page that loaded", () => {
+  assert.equal(judge(site, { ...good, status: 304 }).ok, true);
 });
