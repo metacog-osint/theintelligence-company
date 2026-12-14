@@ -11,6 +11,9 @@
 // To add a workflow: give it a `workflow_dispatch:` trigger, add a line to JOBS, add its repo to the token's
 // repository access, and push. Minutes are UTC and must be multiples of 5, the clock's step. `hours` is optional:
 // without it a job runs every hour; with it, only in those UTC hours.
+//
+// LOOKS and CHECKS, below JOBS, are for output that can be late at its source: a look starts a workflow only while the
+// day's file isn't published yet, and a check reports to Healthchecks when the file is still missing.
 
 const EVEN_HOURS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
 
@@ -80,8 +83,9 @@ export const JOBS = [
   // crons (05:40, 12:40) fired at 12-14 UTC, so the day landed at 12:02-14:28 UTC on 1-16 Nov. :25 from 04 to 07
   // UTC (no minute is free in all of 04-09; 08:25 is Vis's) lands it in the early morning; a start with no new day
   // exits in a few minutes. Its CelesTrak and Space-Track steps run only on its own crons, so these hourly starts
-  // don't repeat them. Public repo, so its minutes are free.
-  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25], hours: [4, 5, 6, 7] },  // Verdict's two daily jobs (17 Nov 2026). Its own crons (13:40, 14:15 UTC) fired 18:28 to 23:26 UTC on 8-16 Nov, so
+  // don't repeat them. Public repo, so its minutes are free. A day that posts later is picked up by LOOKS.
+  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25], hours: [4, 5, 6, 7] },
+  // Verdict's two daily jobs (17 Nov 2026). Its own crons (13:40, 14:15 UTC) fired 18:28 to 23:26 UTC on 8-16 Nov, so
   // the "forecasts due" reminder meant for 8:15 AM CST arrived mid-afternoon. The calendar sync goes first, at 13:20
   // (after Cordon's 13:10 run), the due check 55 minutes later. Public repo, so free. Each has a gate job that skips a
   // scheduled run within 12 hours of a successful one (Verdict 7210d45).
@@ -129,6 +133,44 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [55], hours: [20] },
 ];
 
+// The file that marks yesterday's (UTC) adsb.lol day as published: daily.yml uploads <day>.map.json to the month's
+// release last, and keeps it off while a part of the day is missing. A public download address, so asking needs no
+// token and isn't counted against the API's rate limit.
+export function adsbDayFile(when) {
+  const day = new Date(when.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return `https://github.com/metacog-osint/noise-floor/releases/download/pnt-data-${day.slice(0, 7)}/${day}.map.json`;
+}
+
+// Looks: hourly from 08 to 16 UTC, for a day adsb.lol posts after the JOBS starts above (it has come as late as 15:27).
+// Nothing is started once `file` is there, so on most days these start nothing; that is why they may share a minute
+// with a job (no minute is free in every one of these hours).
+export const LOOKS = [
+  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25],
+    hours: [8, 9, 10, 11, 12, 13, 14, 15, 16], file: adsbDayFile },
+];
+
+// Checks: nothing is started. At 16:55, half an hour after the last look (a day takes about 25 minutes to process), a
+// file still missing is reported to Healthchecks, like a failed start.
+export const CHECKS = [
+  { name: "metacog-osint/noise-floor adsb.lol day", minutes: [55], hours: [16], file: adsbDayFile },
+];
+
+// Is the file there? true for a 200 or GitHub's redirect to the download, false for a 404. Throws, saying why, when
+// the answer is neither.
+export async function exists(url, fetcher) {
+  const r = await fetcher(url, {
+    method: "HEAD",
+    redirect: "manual",
+    headers: { "User-Agent": "tic-dispatch" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (r.status === 200 || r.status === 302) return true;
+  if (r.status === 404) return false;
+  const e = new Error(`HTTP ${r.status}`);
+  e.retryable = r.status === 429 || r.status >= 500;
+  throw e;
+}
+
 // The jobs due at this minute. The caller passes the cron's slot time, not when it woke, so a late start still
 // matches.
 export function due(jobs, when) {
@@ -145,16 +187,31 @@ export const RETRY_DELAYS_MS = [15_000, 60_000];
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Start every due job, then report the tick to Healthchecks.io when HC_PING_URL is set. One failure doesn't stop the
-// others; any failure is thrown at the end, so it shows as an error in tic-dispatch's metrics and logs.
+// Start every due job, and every due look whose file is missing; then run the due checks and report the tick to
+// Healthchecks.io when HC_PING_URL is set. One failure doesn't stop the others; any failure or missing file is thrown
+// at the end, so it shows as an error in tic-dispatch's metrics and logs.
 //
 // The report: every tick pings the check, with or without jobs due, so the check also goes red when the clock itself
 // stops (a dead-man). A tick where a start failed after its retries pings /fail with the failures, so Healthchecks
 // emails the owner at once rather than nothing at all (the 15 Nov suite review: Vis's starts failed for four days unseen).
 // A failed ping never fails the tick.
-export async function run(env, when, jobs = JOBS, fetcher = (...a) => fetch(...a), { sleep = sleepMs, delays = RETRY_DELAYS_MS } = {}) {
+export async function run(env, when, jobs = JOBS, fetcher = (...a) => fetch(...a),
+  { sleep = sleepMs, delays = RETRY_DELAYS_MS, looks = LOOKS, checks = CHECKS } = {}) {
   const list = due(jobs, when);
+  for (const look of due(looks, when)) {
+    const url = look.file(when);
+    let there = false;
+    try {
+      there = await exists(url, fetcher);
+    } catch (e) {
+      // No clear answer: start it. A run with nothing new ends on its own.
+      console.log(`could not check ${url}: ${e && e.message}`);
+    }
+    if (there) console.log(`not started ${look.repo} ${look.workflow}: already published`);
+    else list.push(look);
+  }
   const failed = [];
+  const overdue = [];
   if (list.length) {
     if (!env.DISPATCH_TOKEN) {
       failed.push("DISPATCH_TOKEN is not set");
@@ -167,8 +224,18 @@ export async function run(env, when, jobs = JOBS, fetcher = (...a) => fetch(...a
       });
     }
   }
-  await report(env.HC_PING_URL, when, list.length, failed, fetcher);
-  if (failed.length) throw new Error(failed.join("; "));
+  for (const check of due(checks, when)) {
+    const url = check.file(when);
+    try {
+      let there;
+      await withRetries(async () => { there = await exists(url, fetcher); }, sleep, delays);
+      if (!there) overdue.push(`${check.name}: not published: ${url}`);
+    } catch (e) {
+      overdue.push(`${check.name}: could not be checked (${e && e.message}): ${url}`);
+    }
+  }
+  await report(env.HC_PING_URL, when, list.length, failed, fetcher, overdue);
+  if (failed.length || overdue.length) throw new Error([...failed, ...overdue].join("; "));
   return list.map((j) => j.repo);
 }
 
@@ -188,14 +255,15 @@ export async function withRetries(fn, sleep = sleepMs, delays = RETRY_DELAYS_MS)
   }
 }
 
-// Ping Healthchecks.io: the check's address on success, /fail with the failures in the body otherwise. The address is
-// a secret (it lets anyone ping the check), so it is never logged.
-export async function report(url, when, due, failed, fetcher) {
+// Ping Healthchecks.io: the check's address on success, /fail with the failures and missing files in the body
+// otherwise. The address is a secret (it lets anyone ping the check), so it is never logged.
+export async function report(url, when, due, failed, fetcher, overdue = []) {
   if (!url) return;
-  const ok = !failed.length;
-  const body = ok
-    ? `${when.toISOString()} ${due} due, all started`
-    : `${when.toISOString()} ${failed.length} of ${due} failed to start:\n${failed.join("\n")}`;
+  const ok = !failed.length && !overdue.length;
+  const parts = [];
+  if (failed.length) parts.push(`${failed.length} of ${due} failed to start:\n${failed.join("\n")}`);
+  if (overdue.length) parts.push(`overdue:\n${overdue.join("\n")}`);
+  const body = `${when.toISOString()} ${ok ? `${due} due, all started` : parts.join("\n")}`;
   try {
     await fetcher(ok ? url : `${url.replace(/\/+$/, "")}/fail`, { method: "POST", body, headers: { "User-Agent": "tic-dispatch" } });
   } catch (e) {

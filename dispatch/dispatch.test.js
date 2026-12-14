@@ -1,7 +1,7 @@
 // Run with `node --test` in dispatch/. No network: fetch is replaced by a recorder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { JOBS, due, run, dispatch, withRetries } from "./dispatch.js";
+import { JOBS, LOOKS, CHECKS, adsbDayFile, exists, due, run, dispatch, withRetries } from "./dispatch.js";
 
 const at = (min, hour = 3) => new Date(Date.UTC(2026, 10, 6, hour, min));
 
@@ -409,4 +409,115 @@ test("Noisefloor's Sea capture starts once in every UTC hour", () => {
     assert.equal(starts.length, 1, `hour ${h}: ${starts}`);
     assert.equal(due(JOBS, at(starts[0], h)).length, 1, `hour ${h} shares its slot`);
   }
+});
+
+// Looks and checks for a late adsb.lol day.
+const DAY = (d) => `https://github.com/metacog-osint/noise-floor/releases/download/pnt-data-${d.slice(0, 7)}/${d}.map.json`;
+
+// Answers the file's address with `file` (a status, a list of statuses for successive asks, or "net"), and everything
+// else with 204.
+function world(file) {
+  const calls = [];
+  const statuses = [].concat(file);
+  let asked = 0;
+  const fetcher = async (url, init) => {
+    calls.push({ url, init });
+    if (!url.includes("/releases/download/")) return { status: 204, json: async () => ({}) };
+    const s = statuses[Math.min(asked++, statuses.length - 1)];
+    if (s === "net") throw new TypeError("network down");
+    return { status: s };
+  };
+  const started = () => calls.filter((c) => c.url.endsWith("/dispatches"));
+  const pings = () => calls.filter((c) => c.url.startsWith("https://hc.example"));
+  return { calls, fetcher, started, pings };
+}
+const env = { DISPATCH_TOKEN: "t", HC_PING_URL: "https://hc.example/p" };
+
+test("the file watched is yesterday's UTC day in its month's release", () => {
+  assert.equal(adsbDayFile(new Date("2026-12-14T08:25:00Z")), DAY("2026-12-13"));
+  assert.equal(adsbDayFile(new Date("2027-01-01T16:55:00Z")), DAY("2026-12-31"));
+});
+
+test("looks for a late day run at :25 from 08 to 16 UTC, carrying on from the daily job's hours", () => {
+  assert.equal(LOOKS.length, 1);
+  assert.deepEqual([LOOKS[0].repo, LOOKS[0].workflow, LOOKS[0].ref], ["metacog-osint/noise-floor", "daily.yml", "main"]);
+  const hours = (list) => [...Array(24).keys()].filter((h) => due(list, at(25, h)).some((j) => j.workflow === "daily.yml"));
+  assert.deepEqual(hours(JOBS), [4, 5, 6, 7]);
+  assert.deepEqual(hours(LOOKS), [8, 9, 10, 11, 12, 13, 14, 15, 16]);
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 5) if (m !== 25) assert.deepEqual(due(LOOKS, at(m, h)), [], `${h}:${m}`);
+  }
+});
+
+test("a look starts nothing when the day is published, and leaves the other jobs in its minute alone", async () => {
+  const w = world(302);
+  const started = await run(env, at(25, 8), JOBS, w.fetcher);
+  assert.deepEqual(started, ["metacog-osint/vis"]);
+  assert.equal(w.started().length, 1);
+  const head = w.calls[0];
+  assert.equal(head.url, DAY("2026-11-05"));
+  assert.equal(head.init.method, "HEAD");
+  assert.equal(head.init.redirect, "manual");
+  assert.equal(head.init.headers.Authorization, undefined);
+  assert.equal(w.pings()[0].url, "https://hc.example/p");
+});
+
+test("a look starts the daily job when the day is missing", async () => {
+  const w = world(404);
+  const started = await run(env, at(25, 14), JOBS, w.fetcher);
+  assert.ok(started.includes("metacog-osint/noise-floor"));
+  assert.equal(w.started().filter((c) => c.url.includes("/noise-floor/actions/workflows/daily.yml/")).length, 1);
+  assert.equal(w.pings()[0].url, "https://hc.example/p");   // a day that is only late so far is no alarm
+});
+
+test("a look starts the daily job when there is no clear answer", async () => {
+  for (const s of [429, 503, "net"]) {
+    const w = world(s);
+    assert.ok((await run(env, at(25, 12), JOBS, w.fetcher)).includes("metacog-osint/noise-floor"), `${s}`);
+  }
+});
+
+test("a look with the day missing still needs the token", async () => {
+  const w = world(404);
+  await assert.rejects(run({}, at(25, 11), [], w.fetcher), /DISPATCH_TOKEN is not set/);
+  assert.equal(w.started().length, 0);
+});
+
+test("exists reads 200 and 302 as there, 404 as missing, and anything else as no answer", async () => {
+  const answer = (status) => async () => ({ status });
+  assert.equal(await exists("u", answer(200)), true);
+  assert.equal(await exists("u", answer(302)), true);
+  assert.equal(await exists("u", answer(404)), false);
+  await assert.rejects(exists("u", answer(500)), (e) => e.retryable === true && /HTTP 500/.test(e.message));
+  await assert.rejects(exists("u", answer(403)), (e) => e.retryable === false);
+});
+
+test("the one check is at 16:55, half an hour after the last look", () => {
+  assert.equal(CHECKS.length, 1);
+  assert.deepEqual([CHECKS[0].minutes, CHECKS[0].hours], [[55], [16]]);
+  assert.equal(Math.max(...LOOKS[0].hours), 16);
+});
+
+test("a day still missing at 16:55 is reported to Healthchecks and thrown, with nothing started", async () => {
+  const w = world(404);
+  await assert.rejects(run(env, at(55, 16), [], w.fetcher, noSleep), /adsb\.lol day: not published: .*2026-11-05\.map\.json/);
+  assert.equal(w.started().length, 0);
+  assert.equal(w.pings()[0].url, "https://hc.example/p/fail");
+  assert.match(w.pings()[0].init.body, /overdue:\nmetacog-osint\/noise-floor adsb\.lol day: not published/);
+  assert.doesNotMatch(w.pings()[0].init.body, /failed to start/);
+});
+
+test("a day published by 16:55 is no alarm", async () => {
+  const w = world(302);
+  assert.deepEqual(await run(env, at(55, 16), [], w.fetcher, noSleep), []);
+  assert.equal(w.pings()[0].url, "https://hc.example/p");
+});
+
+test("the check retries a busy answer and reports one it never gets", async () => {
+  const ok = world([502, 302]);
+  await run(env, at(55, 16), [], ok.fetcher, noSleep);
+  assert.equal(ok.pings()[0].url, "https://hc.example/p");
+  const down = world(503);
+  await assert.rejects(run(env, at(55, 16), [], down.fetcher, noSleep), /could not be checked \(HTTP 503 \(after 3 tries\)\)/);
+  assert.equal(down.pings()[0].url, "https://hc.example/p/fail");
 });
