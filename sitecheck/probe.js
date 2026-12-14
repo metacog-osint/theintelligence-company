@@ -38,6 +38,11 @@ export function probe(expect, minPx = 50, own = null) {
     map: pick([".maplibregl-map", ".leaflet-container", ".ol-viewport", ".cesium-widget", "canvas"]),
     expect: expect ? !!document.querySelector(expect) : null,
     declared: ownFound,
+    // Whether this browser can draw WebGL at all: MapLibre and Cesium need it, so without it no map can draw.
+    webgl: (() => {
+      try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }
+      catch (e) { return false; }
+    })(),
     declared_invalid: ownInvalid,
     text_chars: (document.body && document.body.innerText ? document.body.innerText.length : 0),
     load_ms: nav ? Math.round(nav.loadEventEnd || nav.domContentLoadedEventEnd || 0) : null,
