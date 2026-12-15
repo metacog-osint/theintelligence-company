@@ -62,6 +62,38 @@ describe("Latest from the products", () => {
     } finally { await t.close(); }
   });
 
+  test("the space weather line sits under Noisefloor's item: NOAA's three scales in words, advisories, the read time", async () => {
+    assert.match(read("site/index.html"), /<p class="latest-record" id="latest-swx" data-tic-swx data-link="off" hidden><\/p>/,
+      "the line ships empty and hidden, inside Noisefloor's item");
+    const t = await open();
+    try {
+      await t.page.locator("#latest-swx").waitFor({ state: "visible" });
+      assert.equal(await t.page.locator("#latest-noisefloor #latest-swx").count(), 1);
+      // generated 17:20Z is an instant: its time is shown in the viewer's zone, named. G was at 1 in the last 24 hours.
+      assert.equal(await textOf(t.page, "#latest-swx"), "Space weather now · Geomagnetic storm: below G1 (G1 in the last 24 hours) · " +
+        "Radio blackout: below R1 · Solar radiation storm: below S1 · No ICAO aviation advisory in force · " +
+        "NOAA scales read 11:20 AM CST");
+      assert.equal(await t.page.locator("#latest-swx a").count(), 0, "Open Noisefloor, just below, is the link");
+      clean(t);
+    } finally { await t.close(); }
+  });
+
+  test("the space weather line stays hidden with no current reading: an old file, NOAA marked stale, a failed read", async () => {
+    const old = { ...sample("SWX"), generated: "2026-11-07T14:55:00Z" };           // 3 h 5 min before the clock
+    const stale = { ...sample("SWX"), sources: [{ id: "noaa-swpc", stale: true }] };
+    for (const [name, spec] of Object.entries({ old: { json: old }, stale: { json: stale }, down: { abort: true },
+      "503": { status: 503, body: "" }, empty: { json: {} } })) {
+      const t = await open("/", { feeds: { SWX: spec }, allowFailedLoads: true });
+      try {
+        assert.equal(await t.page.locator("#latest-swx").isHidden(), true, name);
+        assert.equal(await textOf(t.page, "#latest-swx"), "", name);
+        assert.deepEqual(await latest(t.page, "noisefloor"), { meta: "Noisefloor · 6 Nov 2026", body: sample("NOISEFLOOR").brief,
+          topic: "GPS interference:" }, name + ": Noisefloor's own line is untouched");
+        clean(t);
+      } finally { await t.close(); }
+    }
+  });
+
   test("feed text goes in as text, never as HTML", async () => {
     const hostile = '<img src="x" id="injected">Sample <b>brief</b>';
     const t = await open("/", { feeds: { VIGIL: { json: { ...sample("VIGIL"), brief: hostile } },
@@ -78,7 +110,7 @@ describe("Latest from the products", () => {
   });
 
   test("with every feed down, the page keeps its static lines, shows no Updated times, and works", async () => {
-    const down = Object.fromEntries(["NOISEFLOOR", "WATCHFLOOR", "VIGIL", "COP_HEALTH", "COP_DIRECTION", "ELEMENTS_FEED", "CORDON_FEED", "VERDICT_SCORES", "VIS_FEED", "BLACKOUT_FEED", "HEADWIND_FEED", "ORBIT_FEED", "LAUNCH_FEED", "UNDERTOW_FEED", "WAKE_FEED", "RELIEF_FEED"].map((k) => [k, { abort: true }]));
+    const down = Object.fromEntries(["NOISEFLOOR", "WATCHFLOOR", "VIGIL", "COP_HEALTH", "COP_DIRECTION", "ELEMENTS_FEED", "CORDON_FEED", "VERDICT_SCORES", "VIS_FEED", "BLACKOUT_FEED", "HEADWIND_FEED", "ORBIT_FEED", "LAUNCH_FEED", "UNDERTOW_FEED", "WAKE_FEED", "RELIEF_FEED", "SWX"].map((k) => [k, { abort: true }]));
     const t = await open("/", { feeds: down, allowFailedLoads: true });
     try {
       for (const id of Object.keys(STATIC)) {
@@ -86,6 +118,7 @@ describe("Latest from the products", () => {
         assert.deepEqual({ meta: l.meta, body: l.body }, STATIC[id], id);
       }
       assert.equal(await t.page.locator(".p-fresh").count(), 0);
+      assert.equal(await t.page.locator("#latest-swx").isHidden(), true, "no space weather line without its file");
       assert.equal(await t.page.locator("#oe-guide .oe-gq").count(), 3, "the guide still draws");
       clean(t);
     } finally { await t.close(); }

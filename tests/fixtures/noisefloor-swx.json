@@ -1,0 +1,21 @@
+{
+  "contract": "nf-swx/1",
+  "generated": "2026-11-07T17:20:00Z",
+  "valid_for_s": 10800,
+  "about": "https://noisefloor.theintelligence.company/methods.html",
+  "scales": {
+    "G": { "now": 0, "text": "below G1", "max_24h": 1 },
+    "R": { "now": 0, "text": "below R1", "max_24h": 0 },
+    "S": { "now": 0, "text": "below S1", "max_24h": 0 },
+    "noaa_updated": "2026-11-07T17:19:00Z"
+  },
+  "advisories": [],
+  "effects": {
+    "hf": { "text": "Sample effect line: NOAA's scales are below the levels at which NOAA names HF radio effects.", "level": "none", "rules": [] },
+    "stale": false
+  },
+  "sources": [
+    { "id": "noaa-swpc", "stale": false, "fetched": "2026-11-07T17:20:00Z" },
+    { "id": "icao-swx-advisories", "stale": false, "fetched": "2026-11-07T17:20:00Z" }
+  ]
+}
