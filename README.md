@@ -9,7 +9,7 @@ their own repository and site; the home page lists them by layer.
 | Path | What it is |
 |---|---|
 | `site/` | The home page: static files, no build step. `site/oe/` draws the layers; `site/veterans/` holds the Veterans Day planner. |
-| `site/shared/` | The shared site scripts every program site copies: `tic-nav` (the house bar and Programs menu), `tic-time` (times in the viewer's own zone, always named, with a time-zone and 12/24-hour menu), `tic-related` ("Elsewhere today"), `tic-tabs`, `tic-fold` and `tic-area` ("My area"). Each copy keeps the file's version line. |
+| `site/shared/` | The shared site scripts every program site copies: `tic-nav` (the house bar and Programs menu), `tic-time` (times in the viewer's own zone, always named, with a time-zone and 12/24-hour menu), `tic-related` ("Elsewhere today"), `tic-swx` ("Space weather now"), `tic-tabs`, `tic-fold` and `tic-area` ("My area"). Each copy keeps the file's version line. |
 | `dispatch/` | `tic-dispatch`, a Cloudflare Worker that starts the programs' scheduled GitHub workflows on time, because GitHub starts this account's scheduled runs hours late. |
 | `sitecheck/` | `tic-sitecheck`, a Cloudflare Worker that opens every site in a headless browser twice a day and checks what a visitor would see. Results: https://tic-sitecheck.metacog.workers.dev/ |
 | `tests/` | The home page's rules, checked from its files, and browser tests (see `tests/README.md`). |

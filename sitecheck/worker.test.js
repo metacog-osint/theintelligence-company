@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SITES } from "./sites.js";
-import { runChecks } from "./worker.js";
+import worker, { runChecks, readResult, MEMO_MS } from "./worker.js";
 import { declared } from "./probe.js";
 import { checkAll, judge, LOAD_TIMEOUT_MS, OPEN_BY_MS, TRY_CAP_MS } from "./check.js";
 
@@ -257,4 +257,24 @@ test("the scripted browser hangs the way the Worker's load timeout does", () => 
   assert.equal(LOAD_TIMEOUT_MS, 30_000);
   assert.ok(TRY_CAP_MS > LOAD_TIMEOUT_MS + 15_000, "the cap leaves room for the load, the expected element and the probe");
   assert.ok(OPEN_BY_MS + TRY_CAP_MS <= 13 * MIN, "the last try ends by minute 13");
+});
+
+test("GETs read KV once per key per isolate within the cache window, and a new run is read at once", async () => {
+  let reads = 0;
+  const store = new Map([["latest", '{"run":1}'], ["history", "[]"]]);
+  const env = { RESULTS: { get: async (k) => (reads++, store.get(k) ?? null), put: async (k, v) => { store.set(k, v); } } };
+  const t0 = Date.UTC(2026, 11, 10, 18);
+  assert.equal(await readResult(env, "latest", t0), '{"run":1}');
+  assert.equal(await readResult(env, "latest", t0 + 1_000), '{"run":1}');
+  assert.equal(await readResult(env, "latest", t0 + MEMO_MS - 1), '{"run":1}');
+  assert.equal(reads, 1, "one KV read for three GETs inside the window");
+  await readResult(env, "history", t0);
+  assert.equal(reads, 2, "each key is kept apart");
+  store.set("latest", '{"run":2}');
+  assert.equal(await readResult(env, "latest", t0 + MEMO_MS), '{"run":2}', "read again once the window ends");
+  assert.equal(reads, 3);
+  const res = await worker.fetch(new Request("https://tic-sitecheck.example/"), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Cache-Control"), "public, max-age=300");
+  assert.equal(MEMO_MS, 300_000, "the memo lasts as long as Cache-Control allows");
 });
