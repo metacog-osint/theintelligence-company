@@ -56,13 +56,13 @@ test("COP's watchdog runs every three hours at :00, apart from COP's build", () 
   assert.deepEqual(due(JOBS, at(20, 4)).map((j) => j.workflow), ["build.yml"]);
 });
 
-test("Vis runs twice a day, at 08:25 and 20:25 UTC", () => {
+test("Vis runs twice a day, at 09:45 and 21:45 UTC", () => {
   const vis = JOBS.find((j) => j.repo === "metacog-osint/vis");
   assert.equal(vis.workflow, "build.yml");
-  assert.deepEqual(vis.minutes, [25]);
-  assert.deepEqual(vis.hours, [8, 20]);
-  assert.deepEqual(due(JOBS, at(25, 8)).map((j) => j.repo), ["metacog-osint/vis"]);
-  assert.ok(!due(JOBS, at(25, 9)).some((j) => j.repo === "metacog-osint/vis"));
+  assert.deepEqual(vis.minutes, [45]);
+  assert.deepEqual(vis.hours, [9, 21]);
+  assert.deepEqual(due(JOBS, at(45, 9)).map((j) => j.repo), ["metacog-osint/vis"]);
+  assert.ok(!due(JOBS, at(45, 10)).some((j) => j.repo === "metacog-osint/vis"));
 });
 
 test("Headwind runs every six hours, at :50 past 03, 09, 15 and 21 UTC", () => {
@@ -106,7 +106,7 @@ test("due picks only the jobs for this minute", () => {
   assert.deepEqual(due(JOBS, at(5)).map((j) => j.repo), ["metacog-osint/elements"]);
   assert.deepEqual(due(JOBS, at(40)).map((j) => j.repo), ["metacog-osint/cordon"]);
   assert.deepEqual(due(JOBS, at(0)), []);
-  assert.deepEqual(due(JOBS, at(15, 9)), []);   // 03:15 is Orbit's GEO region since 16 Nov
+  assert.deepEqual(due(JOBS, at(0, 21)), []);
 });
 
 test("Orbit's GEO region starts at 03:15 and 15:15 UTC, over two hours from Orbit's update runs", () => {
@@ -283,12 +283,12 @@ test("the ESA ionosphere capture starts once every UTC hour, in a slot no other 
   }
 });
 
-test("Noisefloor's space weather file starts once in each of 19 UTC hours, never twice, in a slot no other job has", () => {
+test("Noisefloor's space weather file starts once in each of 20 UTC hours, never twice, in a slot no other job has", () => {
   const swx = JOBS.filter((j) => j.workflow === "swx.yml");
   assert.ok(swx.length && swx.every((j) => j.repo === "metacog-osint/noise-floor" && j.ref === "main"));
   const SLOTS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-  const full = [4, 8, 10, 13, 14];   // every 5-minute slot in these hours is another job's
-  const minute = { 3: 30, 5: 0, 6: 0, 7: 20, 9: 0, 11: 0, 12: 0, 15: 0, 20: 55, 21: 30 };   // :50 in the other hours
+  const full = [4, 10, 13, 14];   // every 5-minute slot in these hours is another job's
+  const minute = { 3: 30, 5: 0, 6: 0, 7: 20, 8: 25, 9: 0, 11: 0, 12: 0, 15: 0, 20: 55, 21: 30 };   // :50 in the other hours
   const others = JOBS.filter((j) => j.workflow !== "swx.yml");
   const startTimes = [];
   for (let h = 0; h < 24; h++) {
@@ -452,7 +452,7 @@ test("looks for a late day run at :25 from 08 to 16 UTC, carrying on from the da
 test("a look starts nothing when the day is published, and leaves the other jobs in its minute alone", async () => {
   const w = world(302);
   const started = await run(env, at(25, 8), JOBS, w.fetcher);
-  assert.deepEqual(started, ["metacog-osint/vis"]);
+  assert.deepEqual(started, ["metacog-osint/noise-floor"]);   // the space weather file, not a second daily run
   assert.equal(w.started().length, 1);
   const head = w.calls[0];
   assert.equal(head.url, DAY("2026-11-05"));

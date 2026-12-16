@@ -24,16 +24,18 @@ export const JOBS = [
   // COP every two hours. Its own "every two hours" cron fired only every 7 to 14 hours (5-6 Nov 2026). COP's repo is
   // private, so each run spends Actions minutes: 12 runs a day is about 600 of the free 2,000 a month.
   { repo: "metacog-osint/cop", workflow: "build.yml", ref: "main", minutes: [20], hours: EVEN_HOURS },
-  // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo (8 Nov 2026). Its own cron (08:53 and 20:53)
-  // is the fallback; its gate skips a scheduled run within 6 hours of a successful build.
-  { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [25], hours: [8, 20] },
+  // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo (09:45 and 21:45 UTC). Its own cron (10:13 and
+  // 22:13) is the fallback; its gate skips a scheduled run within 6 hours of a successful build.
+  { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [45], hours: [9, 21] },
   // Vis's climate cache once a day: each run fills a few forecast points for the location pop-up, so a missed day
   // delays them all. 14:55 UTC is free at that hour (14:10, the workflow's own cron and fallback, is Cordon's).
   // The workflow resumes from its cache, so a second start only fills a few more points.
   { repo: "metacog-osint/vis", workflow: "climate.yml", ref: "main", minutes: [55], hours: [14] },
   // Blackout every four hours (12 Nov 2026). Private repo: 6 one-job runs a day is about 180 Actions minutes a month.
-  // Its own cron (every 6 h) is the fallback.
-  { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [45], hours: [1, 5, 9, 13, 17, 21] },
+  // Its own cron (every 6 h) is the fallback. :45 at 01, 05, 13 and 17; at 09 and 21, where :45 is Vis's, :15 and :20.
+  { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [45], hours: [1, 5, 13, 17] },
+  { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [15], hours: [9] },
+  { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [20], hours: [21] },
   // Headwind every six hours (13 Nov 2026): its sources change daily at most. Private repo: 4 one-job runs a day.
   // Its own cron (every 6 h) is the fallback.
   { repo: "metacog-osint/headwind", workflow: "update.yml", ref: "main", minutes: [50], hours: [3, 9, 15, 21] },
@@ -81,7 +83,7 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "ground-roti.yml", ref: "main", minutes: [30], hours: [9, 10, 11, 12, 13, 16, 22] },
   // Noisefloor's ADS-B day job (17 Nov 2026, approved): adsb.lol posts day D at about 03:30 UTC on D+1, and GitHub's own
   // crons (05:40, 12:40) fired at 12-14 UTC, so the day landed at 12:02-14:28 UTC on 1-16 Nov. :25 from 04 to 07
-  // UTC (no minute is free in all of 04-09; 08:25 is Vis's) lands it in the early morning; a start with no new day
+  // UTC (no minute was free in all of 04-09 when it was set) lands it in the early morning; a start with no new day
   // exits in a few minutes. Its CelesTrak and Space-Track steps run only on its own crons, so these hourly starts
   // don't repeat them. Public repo, so its minutes are free. A day that posts later is picked up by LOOKS.
   { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25], hours: [4, 5, 6, 7] },
@@ -93,7 +95,7 @@ export const JOBS = [
   { repo: "metacog-osint/verdict", workflow: "due.yml", ref: "main", minutes: [15], hours: [14] },
   // The ESA ionosphere nowcast capture, once an hour (17 Nov 2026). ESA keeps only the current nowcast, and the GitHub
   // cron's gaps of 6 to 10 hours (15-17 Nov) lost the hours between; the PC task that also captures it runs only
-  // while the PC is on. :25 every hour but 04-07 (Noisefloor's ADS-B day job) and 08 and 20 (Vis): :15 at 04, 05, 06,
+  // while the PC is on. :25 every hour but 04-07 (Noisefloor's ADS-B day job) and 08 and 20: :15 at 04, 05, 06,
   // 08 and 20, :30 at 07. The script skips an hour it already holds, so a repeat start ends in under a minute and
   // needs no gate. Public repo, so its minutes are free. Its own cron (:11, :41) is the fallback.
   { repo: "metacog-osint/noise-floor-data", workflow: "ism-hourly.yml", ref: "main", minutes: [25],
@@ -119,9 +121,9 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [50], hours: [14, 20] },
   // Noisefloor's current space weather file (swx.yml, contract nf-swx/1): each start rebuilds and redeploys the site
   // with a fresh read of NOAA SWPC, and readers treat a file older than three hours as "no current reading". swx.yml
-  // has no cron of its own, so these starts are its only clock. One start in each of 19 UTC hours: no minute is free
-  // in every hour, and 04, 08, 10, 13 and 14 UTC have all twelve slots taken, so they get none. :50 from 16 to 19 and
-  // from 22 to 02, :00 at 05, 06, 09, 11, 12 and 15, :30 at 03 and 21, :20 at 07, :55 at 20 (the only free slot in 06,
+  // has no cron of its own, so these starts are its only clock. One start in each of 20 UTC hours: no minute is free
+  // in every hour, and 04, 10, 13 and 14 UTC have all twelve slots taken, so they get none. :50 from 16 to 19 and
+  // from 22 to 02, :00 at 05, 06, 09, 11, 12 and 15, :30 at 03 and 21, :20 at 07, :25 at 08, :55 at 20 (the only free slot in 06,
   // 12, 16, 20 and 22 is the one used). Starts are 35 to 120 minutes apart, except 12:00 to 15:00: the file reaches
   // three hours old for a few minutes after 15:00 unless another Noisefloor deploy lands in between.
   // swx.yml's concurrency group queues a start that meets a running one. Public repo, so its minutes are free.
@@ -130,6 +132,7 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [0], hours: [5, 6, 9, 11, 12, 15] },
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [30], hours: [3, 21] },
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [20], hours: [7] },
+  { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [25], hours: [8] },
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [55], hours: [20] },
 ];
 
