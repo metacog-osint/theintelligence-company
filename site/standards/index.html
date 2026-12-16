@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytic standards · The Intelligence Company</title>
+<link rel="canonical" href="https://theintelligence.company/standards/">
+<meta name="description" content="The versioned analytic standards every program works to, with a change log.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23142235'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3a83b' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e3a83b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared/tic-time.css">
+<link rel="stylesheet" href="/shared/tic-nav.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="tic-nav"></div>
+
+<header>
+<div class="util">
+  <div class="wrap util-inner">
+    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span class="util-time"><span id="time-settings"></span></span>
+  </div>
+</div>
+<div class="wrap mast">
+  <div class="mast-inner">
+    <a class="brand" href="/">
+      <svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" class="mark-dot"/></svg>
+      <span>The Intelligence Company</span>
+    </a>
+  </div>
+</div>
+</header>
+
+<main id="main" class="wrap tagging doc">
+  <p class="kicker">Analytic standards</p>
+  <h1 class="section-h">Analytic standards (tic-standards-1.1)</h1>
+  <nav class="doc-nav" aria-label="Standards pages"><a href="/tradecraft/">Tradecraft</a><a href="/methods/">Method cards</a><a href="/standards/" aria-current="page">Analytic standards</a><a href="/corrections/">Corrections</a><a href="/oovs/">OOVS mapping</a></nav>
+<p><strong>Version 1.1, 10 Dec 2026 (kit 0.6.35).</strong> The analytic standards every program of The Intelligence Company works to, gathered in one place. Each part below is its own page with its own format or method version; this page gives the set one version number and one change log, so a reader can cite the standards as they stood on a given date.</p>
+<p><strong>Claim.</strong> Aligned with the principles of ICD 203, 206 and 208. The directives bind Intelligence Community elements only; this suite is not one, so it never claims compliance. Everything is built from publicly available information.</p>
+<h2 class="tagging-h" id="the-parts">The parts</h2>
+<div class="tagging-scroll" tabindex="0" role="region" aria-label="Table 1: The parts">
+<table class="tagging-table"><thead><tr><th scope="col">Part</th><th scope="col">What it settles</th><th scope="col">Its own version</th></tr></thead>
+<tbody>
+<tr><td><a href="/tradecraft/">Tradecraft</a></td><td>Each of ICD 203's nine analytic tradecraft standards, the feed fields that carry it and what the linter checks</td><td>kit 0.6.31</td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/language-key.md" target="_blank" rel="noopener" aria-describedby="newtab">How to read our judgments</a></td><td>Measurement kept apart from judgment; the likelihood terms and their probability ranges; confidence kept apart from likelihood</td><td>follows the kit</td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/confidence-rubric.md" target="_blank" rel="noopener" aria-describedby="newtab">Confidence rubric</a></td><td>How confidence is set: by written rules over named factors, not by statistics</td><td><code>tic-confidence-1.0</code></td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/event-ladder.md" target="_blank" rel="noopener" aria-describedby="newtab">Event ladder</a></td><td>When an event is a lead, confirmed or verified, and how independent sources are counted</td><td>kit 0.6.13</td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/sources-and-withholding.md" target="_blank" rel="noopener" aria-describedby="newtab">Sources and withholding</a></td><td>How sources are named and graded (Admiralty reliability kept apart from credibility), and what is withheld and why</td><td>follows the kit</td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/feed-contract-v2.md" target="_blank" rel="noopener" aria-describedby="newtab">Feed contract</a></td><td>The fields every published item carries, so each standard can be checked by a machine</td><td><code>tic-feed/2</code>, revision 2.2</td></tr>
+<tr><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/history-log.md" target="_blank" rel="noopener" aria-describedby="newtab">History log</a></td><td>How a change to a published item is recorded, so a judgment's history can be read back</td><td><code>tic-history/1</code></td></tr>
+<tr><td><a href="/methods/">Method cards</a></td><td>Per program: what it measures, its baseline, its known failure modes, what it shows when a source fails, its licence</td><td><code>tic-method-card/1</code></td></tr>
+<tr><td><a href="/corrections/">Corrections</a></td><td>What the suite published that was wrong, and the fix</td><td><code>tic-correction/1</code></td></tr>
+<tr><td><a href="/oovs/">OWASP OSINT Verification Standard</a></td><td>Where each of the ten OOVS v0.1.0 requirements is met in the kit, and where it is not. A mapping, not an assessment</td><td>OOVS v0.1.0</td></tr>
+</tbody></table>
+</div>
+<p><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/significance.md" target="_blank" rel="noopener" aria-describedby="newtab">Significance of closures and official warnings</a> is a draft and is not part of this version.</p>
+<h2 class="tagging-h" id="how-the-version-moves">How the version moves</h2>
+<ul><li><strong>Major</strong> (2.0): a rule changes, so an item published under the old version could be read differently under the new one. Examples: a likelihood term's probability range, the rule that keeps likelihood and confidence apart, what counts as an independent source.</li><li><strong>Minor</strong> (1.1): a part is added, or a part gains a rule that changes no earlier reading. Examples: a new method card, a new optional feed field.</li><li>Wording, links and examples change without a version step.</li></ul>
+<p>Each change is a line in the log below, with the kit version that carried it.</p>
+<h2 class="tagging-h" id="change-log">Change log</h2>
+<div class="tagging-scroll" tabindex="0" role="region" aria-label="Table 2: Change log">
+<table class="tagging-table"><thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Kit</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><td>1.0</td><td>9 Dec 2026</td><td>0.6.34</td><td>First versioned set: tradecraft, language key, confidence rubric, event ladder, sources and withholding, feed contract, history log, method cards and the corrections log.</td></tr>
+<tr><td>1.1</td><td>10 Dec 2026</td><td>0.6.35</td><td>Added the mapping to the OWASP OSINT Verification Standard v0.1.0 (OOVS), which names the gaps as well as what is met.</td></tr>
+</tbody></table>
+</div>
+  <p class="doc-src">This page is built from <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/standards.md" target="_blank" rel="noopener" aria-describedby="newtab">docs/standards.md</a> in the public doctrine kit, commit <code>c759163</code>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN · Updated <time datetime="2026-12-09T18:00:00Z" data-tic="date" data-tic-year>9 Dec 2026</time></p>
+    <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+  </div>
+</footer>
+<p id="newtab" hidden>Opens in a new tab</p>
+<script src="/shared/tic-time.js"></script>
+<script src="/shared/tic-nav.js"></script>
+</body>
+</html>

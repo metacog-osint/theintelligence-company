@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOVS mapping · The Intelligence Company</title>
+<link rel="canonical" href="https://theintelligence.company/oovs/">
+<meta name="description" content="Where each requirement of the OWASP OSINT Verification Standard is met, and where it is not.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23142235'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3a83b' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e3a83b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared/tic-time.css">
+<link rel="stylesheet" href="/shared/tic-nav.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="tic-nav"></div>
+
+<header>
+<div class="util">
+  <div class="wrap util-inner">
+    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span class="util-time"><span id="time-settings"></span></span>
+  </div>
+</div>
+<div class="wrap mast">
+  <div class="mast-inner">
+    <a class="brand" href="/">
+      <svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" class="mark-dot"/></svg>
+      <span>The Intelligence Company</span>
+    </a>
+  </div>
+</div>
+</header>
+
+<main id="main" class="wrap tagging doc">
+  <p class="kicker">OOVS mapping</p>
+  <h1 class="section-h">Mapping to the OWASP OSINT Verification Standard (OOVS v0.1.0)</h1>
+  <nav class="doc-nav" aria-label="Standards pages"><a href="/tradecraft/">Tradecraft</a><a href="/methods/">Method cards</a><a href="/standards/">Analytic standards</a><a href="/corrections/">Corrections</a><a href="/oovs/" aria-current="page">OOVS mapping</a></nav>
+<p><strong>Part of <a href="/standards/">tic-standards-1.1</a>, kit 0.6.35, 10 Dec 2026.</strong> Where each of the ten requirements of the OWASP OSINT Verification Standard is met by something in this kit or the programs' feeds, and where it is not.</p>
+<p><strong>What this is, and is not.</strong> A mapping, read requirement by requirement against OOVS v0.1.0 (released 5 Aug 2026, assurance baseline L1, CC BY-SA 4.0; read at commit <code>42eed9d</code> of <a href="https://github.com/OWASP/OWASP-Open-Source-Intelligence-Standard" target="_blank" rel="noopener" aria-describedby="newtab">https://github.com/OWASP/OWASP-Open-Source-Intelligence-Standard</a>, file <code>oovs/v0.1/standard.md</code>). It is <strong>not an OOVS assessment</strong>: no sample was drawn, no assessor recorded results, and no outcome is claimed. OOVS sets its own format for a published result (section 4.4), and this page does not use it. The requirement titles are OOVS's; the summaries are ours, shortened. Read the standard itself for its wording.</p>
+<p><strong>Status words.</strong> <em>Met by</em> means a rule or field in the kit does what the requirement asks for the published items. <em>Partly</em> means some of it is in place and the rest is named under <em>Not covered</em>. Neither is an OOVS result state.</p>
+<h2 class="tagging-h" id="the-one-that-matters-most-reliability-apart-from-credibility">The one that matters most: reliability apart from credibility</h2>
+<p>OOVS-v0.1.0-04 requires source reliability to be evaluated separately from the credibility of each claim, and its informative confidence template (section 8) allows a controlled lexicon only when it keeps <strong>source reliability, information credibility, likelihood and confidence distinct</strong>. The kit keeps all four apart, each in its own field:</p>
+<div class="tagging-scroll" tabindex="0" role="region" aria-label="Table 1: The one that matters most: reliability apart from credibility">
+<table class="tagging-table"><thead><tr><th scope="col">OOVS asks to keep apart</th><th scope="col">In the kit</th><th scope="col">Where it is defined</th></tr></thead>
+<tbody>
+<tr><td>Source reliability</td><td>The letter of the Admiralty grade, A to F, on each <code>sources[]</code> entry</td><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/vocab/grading.json" target="_blank" rel="noopener" aria-describedby="newtab"><code>vocab/grading.json</code></a></td></tr>
+<tr><td>Information credibility</td><td>The number of the same grade, 1 to 6: how believable the information that source gave for this item is</td><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/vocab/grading.json" target="_blank" rel="noopener" aria-describedby="newtab"><code>vocab/grading.json</code></a></td></tr>
+<tr><td>Likelihood</td><td><code>probability</code> and its ICD 203 likelihood term, on judgments only; the linter fails a term that disagrees with its probability</td><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/language-key.md" target="_blank" rel="noopener" aria-describedby="newtab">Language key</a></td></tr>
+<tr><td>Confidence</td><td><code>confidence</code> with <code>confidence_basis</code>, a separate field, never in the same sentence as the likelihood</td><td><a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/confidence-rubric.md" target="_blank" rel="noopener" aria-describedby="newtab">Confidence rubric</a></td></tr>
+</tbody></table>
+</div>
+<h2 class="tagging-h" id="requirement-by-requirement">Requirement by requirement</h2>
+<div class="tagging-scroll" tabindex="0" role="region" aria-label="Table 2: Requirement by requirement">
+<table class="tagging-table"><thead><tr><th scope="col">OOVS requirement</th><th scope="col">Status</th><th scope="col">Met by</th><th scope="col">Not covered</th></tr></thead>
+<tbody>
+<tr><td><strong>01 Authorised purpose and proportionality.</strong> A record, made before collection, of the decision served, owner, authority, scope, necessity, harm, alternatives, retention and stop conditions.</td><td>Partly</td><td>Each program keeps written registers (requirements, warning problems, assumptions, method; <code>templates/doctrine/</code>), and every item names the requirement it answers in <code>requirement_ids[]</code> or <code>warning_problem_id</code>; <code>python tic.py registers</code> checks them. The suite collects publicly available information only.</td><td>No per-collection record of foreseeable harm, less-intrusive alternatives, retention intent or stop and escalation conditions.</td></tr>
+<tr><td><strong>02 Collection boundary and data minimisation.</strong> Defined and enforced source, technique and time boundaries; incidental and sensitive data minimised; no bypassing access controls or deception.</td><td>Partly</td><td>Each program's source register says how every source is used (ingested, shown, linked or excluded); sources whose terms forbid republishing are left out, and terms that forbid re-identifying people are followed (<a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/sources-and-withholding.md" target="_blank" rel="noopener" aria-describedby="newtab">Sources and withholding</a>). Influence-operation reporting stays at operation level, never the individual account holder.</td><td>The suite <strong>labels</strong> data about US persons (<code>us_person_data</code>) rather than removing it, so a reader bound by those rules can filter. That is a deliberate difference from OOVS's minimisation default. Technique allow and deny rules are not written down in one place.</td></tr>
+<tr><td><strong>03 Source provenance and integrity.</strong> A provenance record per material item: source, observation time and zone, collector, method, original or derived, transformations, integrity check.</td><td>Met by, mostly</td><td><code>sources[]</code> carries the ICS 206-01 citation fields with <code>accessed_at</code>, <code>descriptor</code> (provenance, collector or tool), <code>lineage_id</code> and <code>source_type</code>, which marks the suite's own readings and derived or model output apart from outside sources. <code>data_as_of</code> (when it was true) is kept apart from <code>published_at</code>; all times are UTC. <code>method_version</code> names the method; the <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/history-log.md" target="_blank" rel="noopener" aria-describedby="newtab">history log</a> records each change to a published item. Optional <code>evidence_hash</code> and <code>archive_url</code>.</td><td>Per-item transformation steps are described by the method, not logged per item. <code>evidence_hash</code> is optional. The kit does not yet say in words that a hash shows a copy is unchanged, not that its content is true, as OOVS requires.</td></tr>
+<tr><td><strong>04 Source and claim assessment.</strong> Reliability kept apart from credibility; each claim linked to evidence for and against; shared origins traced so reposts are not counted twice; metadata and detector results treated as signals.</td><td>Met by, mostly</td><td>The Admiralty grade (above). The <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/event-ladder.md" target="_blank" rel="noopener" aria-describedby="newtab">event ladder</a> counts origins, not outlets: wire copies and texts sharing 80% of their words are one origin, one government's outlets and officials are one origin, an aggregator is never an origin, and the suite's own readings, model output and machine summaries are never counted. A party's claims and state media never verify an item alone. <code>independence_group</code> and <code>lineage_id</code> carry the grouping.</td><td>No per-claim field for contradicting evidence or a gap log; contradictions are carried only as <code>alternatives[]</code> on judgments.</td></tr>
+<tr><td><strong>05 Corroboration and confidence.</strong> Confidence and its basis stated for every judgment; corroboration matched to consequence; claims without it labelled unverified.</td><td>Met by</td><td>Every judgment states <code>confidence</code> and <code>confidence_basis</code> under the written <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/confidence-rubric.md" target="_blank" rel="noopener" aria-describedby="newtab">rubric</a>. The ladder labels a single-origin report a <strong>lead</strong>, to be read as "reported", and the <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/event-ladder.md" target="_blank" rel="noopener" aria-describedby="newtab">coverage table</a> says when a place has no independent source rather than calling it quiet. Like OOVS, the ladder sets no fixed source count for every case: an official source within its own remit or a published geolocation can verify.</td><td>The suite does not grade its items by consequence of error; every verified item meets the same rule.</td></tr>
+<tr><td><strong>06 Analytic transparency and reproducibility.</strong> Observation, inference, assumptions, alternatives and unknowns kept apart; methods recorded so a competent reviewer can rebuild the reasoning.</td><td>Partly</td><td><code>kind</code> (observation, assessment, forecast) on every item, and the linter fails an observation that carries a probability. Judgments list <code>alternatives[]</code>. Each program publishes its method and assumptions register, and a <a href="/methods/">method card</a> states what it measures, its baseline, its known failure modes and what it shows when a source fails. The code is public.</td><td>No independent reviewer has rebuilt a product's reasoning from the records, which is OOVS's test for this requirement.</td></tr>
+<tr><td><strong>07 Rights, privacy and safeguarding.</strong> Obligations identified for the context; minimisation, access, retention, accuracy review and a correction route; specialist review for high-consequence use.</td><td>Partly</td><td>A withholding rule modelled on the duty-to-warn trigger of ICD 191: a credible, specific threat to a person is not published, is referred, and only the monthly count is shown (<a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/sources-and-withholding.md" target="_blank" rel="noopener" aria-describedby="newtab">Sources and withholding</a>). The <code>us_person_data</code> label. Source terms followed. A public <a href="/corrections/">corrections log</a>.</td><td>No written register of obligations or impact assessment; no stated retention or deletion schedule; no stated rule for material about minors.</td></tr>
+<tr><td><strong>08 AI and automation assurance.</strong> AI output treated as unverified until checked; system, version, inputs and reviewer recorded; AI never counted as independent corroboration.</td><td>Partly</td><td>Model output and machine summaries are never counted as an origin or an independent source (event ladder, coverage counting). <code>human_review</code> on every item says whether a person reviewed it (none, sampled or full). <code>method_version</code> names the method that made the item. Watchfloor codes stories with a language model (its README names it), and its items are observations at tier routine or anomaly, not judgments.</td><td>The feed contract has no field for the model's name, version or configuration, and no record of an accountable reviewer per AI-assisted item.</td></tr>
+<tr><td><strong>09 Dissemination and action controls.</strong> Each product states audience, confidence, caveats, validity and release authority; caveats kept downstream; report, lead, assessment and verified finding kept apart; a route to withdraw or correct.</td><td>Met by, mostly</td><td>Each item carries its caveats with it: <code>kind</code>, <code>tier</code>, <code>status_class</code> (assessed, reported or claimed), the ladder state (lead, confirmed, verified), <code>valid_until</code>, and a link to the <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/language-key.md" target="_blank" rel="noopener" aria-describedby="newtab">language key</a>. This is the same split OOVS asks for between a report, a lead, an assessment and a verified finding. Withdrawal is a new item with <code>msg_type</code> <code>cancel</code> or <code>error</code> and <code>supersedes</code>; the history log and corrections log keep the record.</td><td>Every product is public, so there is no recipient list or handling marking. No release authority is named per item.</td></tr>
+<tr><td><strong>10 Governance, audit and improvement.</strong> Accountable roles, competence, an independent challenge route, periodic review, and a log of errors, corrections and improvements; high-consequence release not approved only by whoever made it.</td><td>Partly</td><td>The <a href="/corrections/">corrections log</a> (append-only, started 9 Dec 2026), the history log, this set of standards with its versioned change log, a linter run over every live feed (<code>tools/lint_live.py</code>), and <a href="https://metacog-osint.github.io/verdict/" target="_blank" rel="noopener" aria-describedby="newtab">Verdict</a>, the public forecast ledger that scores forecasts after they resolve.</td><td>Programs publish on a schedule without a second person approving each release. Roles, competence and a challenge route are not written down.</td></tr>
+</tbody></table>
+</div>
+<h2 class="tagging-h" id="oovss-lifecycle-gates">OOVS's lifecycle gates</h2>
+<p>OOVS groups its requirements into six gates (section 6). Read against the rows above: <strong>G0 Initiate</strong> (01, 02, 07) and <strong>G5 Learn</strong> (07, 10) are the thinnest here; <strong>G1 Acquire</strong> (02, 03) and <strong>G2 Assess</strong> (04, 05, 06) are the strongest; <strong>G3 Automate</strong> (03, 06, 08) lacks a model record; <strong>G4 Release</strong> (07, 09, 10) carries its caveats but has no second approver.</p>
+<h2 class="tagging-h" id="keeping-it-current">Keeping it current</h2>
+<p>OOVS identifiers (<code>OOVS-v0.1.0-NN</code>) are stable within its 0.1 line. When OOVS publishes a new version, read it again and update this page; when a kit change closes a gap named above, move it to <em>Met by</em> and record it in the standards change log.</p>
+  <p class="doc-src">This page is built from <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/oovs-mapping.md" target="_blank" rel="noopener" aria-describedby="newtab">docs/oovs-mapping.md</a> in the public doctrine kit, commit <code>c759163</code>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN · Updated <time datetime="2026-12-09T18:00:00Z" data-tic="date" data-tic-year>9 Dec 2026</time></p>
+    <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+  </div>
+</footer>
+<p id="newtab" hidden>Opens in a new tab</p>
+<script src="/shared/tic-time.js"></script>
+<script src="/shared/tic-nav.js"></script>
+</body>
+</html>

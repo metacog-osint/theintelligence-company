@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tradecraft · The Intelligence Company</title>
+<link rel="canonical" href="https://theintelligence.company/tradecraft/">
+<meta name="description" content="Where each ICD 203 analytic tradecraft standard shows in the programs&#x27; feeds, with known limits.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23142235'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3a83b' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e3a83b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared/tic-time.css">
+<link rel="stylesheet" href="/shared/tic-nav.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="tic-nav"></div>
+
+<header>
+<div class="util">
+  <div class="wrap util-inner">
+    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span class="util-time"><span id="time-settings"></span></span>
+  </div>
+</div>
+<div class="wrap mast">
+  <div class="mast-inner">
+    <a class="brand" href="/">
+      <svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" class="mark-dot"/></svg>
+      <span>The Intelligence Company</span>
+    </a>
+  </div>
+</div>
+</header>
+
+<main id="main" class="wrap tagging doc">
+  <p class="kicker">Tradecraft</p>
+  <h1 class="section-h">Tradecraft: where each standard shows in the feeds</h1>
+  <nav class="doc-nav" aria-label="Standards pages"><a href="/tradecraft/" aria-current="page">Tradecraft</a><a href="/methods/">Method cards</a><a href="/standards/">Analytic standards</a><a href="/corrections/">Corrections</a><a href="/oovs/">OOVS mapping</a></nav>
+<p>Every item a program publishes follows one feed contract (<code>docs/feed-contract-v2.md</code>), and the kit's linter reads each feed against the nine analytic tradecraft standards of ICD 203 (<code>vocab/icd203.json</code>). This page maps each standard to the fields that carry it, what the linter does about them, and where a reader can see it.</p>
+<p><strong>Claim.</strong> Aligned with ICD 203, 206 and 208 principles. The directives bind Intelligence Community elements only; this suite is not one, so it never claims compliance. Everything here is built from publicly available information.</p>
+<p><strong>Measured.</strong> The counts below were taken on 9 Dec 2026 from COP's merged snapshot (<a href="https://cop.theintelligence.company/data/today.geojson" target="_blank" rel="noopener" aria-describedby="newtab">https://cop.theintelligence.company/data/today.geojson</a>): 3,277 items from 14 programs, of which 3,246 are observations and 31 are forecasts. They change with every run; <code>python tools/lint_live.py</code> and <code>python tic.py lint &lt;feed&gt;</code> give today's.</p>
+<h2 class="tagging-h" id="the-nine-standards">The nine standards</h2>
+<div class="tagging-scroll" tabindex="0" role="region" aria-label="Table 1: The nine standards">
+<table class="tagging-table"><thead><tr><th scope="col">#</th><th scope="col">Standard</th><th scope="col">What an item carries</th><th scope="col">In the snapshot</th><th scope="col">Where to look</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Properly describes quality and credibility of underlying sources, data, and methodologies</td><td><code>sources[]</code>, each with publisher, licence, access time, an Admiralty grade (reliability of the source kept apart from credibility of the information) and an independence group; <code>method_version</code>; <code>coverage_fraction</code> where coverage is partial</td><td>3,277 of 3,277 items name their sources and method version; 3,749 source entries, every one with publisher, licence, grade and access time; 1,194 items state a coverage fraction</td><td>Any item on <a href="https://cop.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">COP</a>; <code>docs/sources-and-withholding.md</code></td></tr>
+<tr><td>2</td><td>Properly expresses and explains uncertainties associated with major analytic judgments</td><td>A judgment carries <code>probability</code>, its ICD 203 likelihood term, and a separate <code>confidence</code> with <code>confidence_basis</code>; an anomaly names its baseline in <code>baseline_ref</code></td><td>All 31 forecasts carry the four judgment fields; 340 items name the baseline they were measured against</td><td><a href="https://vis.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">Vis</a>; <code>docs/language-key.md</code>, <code>docs/confidence-rubric.md</code></td></tr>
+<tr><td>3</td><td>Properly distinguishes between underlying intelligence information and analysts' assumptions and judgments</td><td><code>kind</code> (observation, assessment or forecast) and <code>status_class</code> on every item</td><td>3,277 of 3,277. An observation that carries a probability or a likelihood term fails the linter, so a measurement is never dressed as a judgment</td><td>The <code>kind</code> field of each item in the snapshot</td></tr>
+<tr><td>4</td><td>Incorporates analysis of alternatives</td><td>A judgment lists <code>alternatives[]</code>, each with the indicator that would tell it apart</td><td>All 31 forecasts list alternatives</td><td>A zone forecast on <a href="https://vis.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">Vis</a></td></tr>
+<tr><td>5</td><td>Demonstrates customer relevance and addresses implications</td><td><code>requirement_ids[]</code> or <code>warning_problem_id</code> ties the item to a written requirement in the program's register</td><td>3,277 of 3,277</td><td><code>templates/doctrine/</code> shows the registers; <code>python tic.py registers</code> checks them</td></tr>
+<tr><td>6</td><td>Uses clear and logical argumentation</td><td>A title on every item, a summary on judgments, and complete indicator links (hypothesis, direction, state)</td><td>3,277 titles; 69 items carry an indicator link (Blackout 29, Headwind 23, Vigil 9, Noisefloor 4, Watchfloor 2, Context 2)</td><td><a href="https://blackout.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">Blackout</a>, <a href="https://headwind.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">Headwind</a></td></tr>
+<tr><td>7</td><td>Explains change to or consistency of analytic judgments</td><td><code>last_change</code> on every item; <code>change_from_prior</code>, with <code>change_reason</code> when it changed; <code>supersedes</code> on updates and cancellations; the history log</td><td>3,277 of 3,277 carry <code>last_change</code>; 35 carry <code>change_from_prior</code> (Vis 31, Blackout 4)</td><td><code>docs/history-log.md</code></td></tr>
+<tr><td>8</td><td>Makes accurate judgments and assessments</td><td>A forecast carries a resolution rule and <code>valid_until</code>, so it can be scored</td><td>All 31 forecasts</td><td><a href="https://metacog-osint.github.io/verdict/" target="_blank" rel="noopener" aria-describedby="newtab">Verdict</a>, the suite's public forecast ledger</td></tr>
+<tr><td>9</td><td>Incorporates effective visual information where appropriate</td><td>A geometry or a <code>visual</code> on every item</td><td>3,277 of 3,277</td><td>The map on <a href="https://cop.theintelligence.company" target="_blank" rel="noopener" aria-describedby="newtab">COP</a></td></tr>
+</tbody></table>
+</div>
+<h2 class="tagging-h" id="rules-that-sit-beside-the-nine">Rules that sit beside the nine</h2>
+<ul><li><strong>Likelihood and confidence are never mixed.</strong> ICD 203 D.6.e(2)(b) says a product must not combine a confidence level and a degree of likelihood in one sentence. They are separate fields.</li><li><strong>Likelihood terms come from the probability.</strong> The term is looked up from the stated probability in ICD 203's seven bands (<code>vocab/likelihood.json</code>); a term that disagrees with its probability fails the linter.</li><li><strong>Sourcing follows ICS 206-01</strong>, the Intelligence Community standard for citing publicly and commercially available information: originator, identifier, title, publication or access date, source type, outlet, URL and a source descriptor. Classification fields do not apply, because the suite publishes public information only.</li><li><strong>A stale feed says so.</strong> COP flags a program whose feed has not been refreshed within its stated hours (<code>vocab/programs.json</code>), instead of showing old items as current.</li></ul>
+<h2 class="tagging-h" id="known-limits">Known limits</h2>
+<ul><li>Most of what the suite publishes is measurement. On 9 Dec 2026, 31 of 3,277 items were judgments, all of them Vis forecasts, so standards 2, 4 and 8 rest on one program in that snapshot.</li><li>The linter checks that the fields are present and consistent. It cannot check that a stated alternative is a good one or that a source grade is deserved; those are the analyst's work.</li><li>A count of fields is not a measure of accuracy. Forecast accuracy is what a scored ledger shows over time.</li></ul>
+<h2 class="tagging-h" id="check-it-yourself">Check it yourself</h2>
+<pre tabindex="0"><code>python tic.py lint &lt;feed.geojson&gt;     # pass or fail under each of the nine standards
+python tools/lint_live.py             # the same, for every live feed in vocab/programs.json</code></pre>
+<p>ICD 203 (2 Jan 2015; technical amendment 12 Jun 2023): <a href="https://archive.dni.gov/files/documents/ICD/ICD-203.pdf" target="_blank" rel="noopener" aria-describedby="newtab">https://archive.dni.gov/files/documents/ICD/ICD-203.pdf</a>. ICS 206-01 (2 Dec 2024): <a href="https://archive.dni.gov/files/documents/ICD/ICS-206-01.pdf" target="_blank" rel="noopener" aria-describedby="newtab">https://archive.dni.gov/files/documents/ICD/ICS-206-01.pdf</a>.</p>
+  <p class="doc-src">This page is built from <a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/tradecraft.md" target="_blank" rel="noopener" aria-describedby="newtab">docs/tradecraft.md</a> in the public doctrine kit, commit <code>c759163</code>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN · Updated <time datetime="2026-12-09T18:00:00Z" data-tic="date" data-tic-year>9 Dec 2026</time></p>
+    <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+  </div>
+</footer>
+<p id="newtab" hidden>Opens in a new tab</p>
+<script src="/shared/tic-time.js"></script>
+<script src="/shared/tic-nav.js"></script>
+</body>
+</html>
