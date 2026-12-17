@@ -318,3 +318,5 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
   .cap-page .foot-inner { padding: 3pt 0 0; font-size: 6.8pt; }
   .cap-page tr, .cap-page section { break-inside: avoid; }
 }
+.src-more { margin: 8px 0 24px; }
+.src-more > summary { cursor: pointer; color: var(--acc); }

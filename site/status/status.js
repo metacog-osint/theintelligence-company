@@ -8,6 +8,7 @@
   var SITECHECK = "https://tic-sitecheck.metacog.workers.dev/";
   var SITECHECK_HISTORY = "https://tic-sitecheck.metacog.workers.dev/history";
   var COP_HEALTH = "https://cop.theintelligence.company/data/health.json";
+  var COP_SOURCES = "https://cop.theintelligence.company/data/sources.json";
 
   var STATUS = { on_time: "On time", late: "Late", not_read: "Not read", unknown: "No time given" };
   var LANE = { fresh: "fresh", late: "late", stale: "stale", failing: "failing", never: "never read", up: "up" };
@@ -82,6 +83,15 @@
     return on + " of " + plural(rows.length, "program", "programs") + " on time.";
   }
 
+  // One program's sources from COP's catalog (data/sources.json): name and licence, in name order. The catalog lists,
+  // for each source, the programs whose feed items cite it.
+  function sourcesFor(catalog, programId) {
+    return ((catalog && catalog.sources) || []).filter(function (s) {
+      return s && s.name && (s.programs || []).indexOf(programId) >= 0;
+    }).map(function (s) { return { id: s.id, name: s.name, licence: s.licence || "" }; })
+      .sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0; });
+  }
+
   // ---- the capability sheet (/capabilities/). tools/capability-sheet.mjs writes the page with these readers and the
   // page fills itself again with them on each visit, so the written figures and the live ones are made the same way.
 
@@ -118,7 +128,7 @@
   }
 
   window.TicStatus = { every: every, checkRows: checkRows, checkSummary: checkSummary, checkNote: checkNote, historyLines: historyLines,
-    laneLine: laneLine, dataRows: dataRows, dataSummary: dataSummary,
+    laneLine: laneLine, sourcesFor: sourcesFor, dataRows: dataRows, dataSummary: dataSummary,
     dayText: dayText, capCells: capCells, capOnTime: capOnTime, capChecks: capChecks };
 
   // ---- the pages
@@ -244,6 +254,34 @@
       var asOf = document.getElementById("src-asof");
       if (asOf && rows.length) { fill("src-asof", ["As COP read each program's feed, ", when(health.generated_at), "."]); }
     }).catch(function () { /* the static lines stay */ });
+  }
+
+  // Sources: each program's sources by name and licence, from COP's catalog. The first ten show; the rest sit under
+  // a "Show all" line. A failed read leaves the licence statements above as they are.
+  if (wantsSources) {
+    getJSON(COP_SOURCES).then(function (catalog) {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-src-program]"), function (sec) {
+        var id = sec.getAttribute("data-src-program"), list = sourcesFor(catalog, id), box = sec.querySelector(".src-live");
+        if (!list.length || !box) return;
+        var heads = ["Source", "Licence or terms"];
+        function rowsOf(items) {
+          return items.map(function (s) {
+            return el("tr", {}, [el("th", { scope: "row", text: s.name }), el("td", { text: s.licence || "None stated" })]);
+          });
+        }
+        var shown = list.slice(0, 10), more = list.slice(10);
+        var kids = [table(plural(list.length, "source", "sources") + " named in " + (names()[id] || id) + "'s feed", heads, rowsOf(shown))];
+        if (more.length) {
+          kids.push(el("details", { class: "src-more" }, [
+            el("summary", { text: "Show all " + list.length }),
+            table("The other " + more.length + " sources", heads, rowsOf(more))
+          ]));
+        }
+        kids.forEach(function (k) { box.appendChild(k); });
+      });
+      var note = document.getElementById("src-cat-asof");
+      if (note && catalog.generated_at) { fill("src-cat-asof", ["Source names and licences as COP's catalog read them, ", when(catalog.generated_at), "."]); }
+    }).catch(function () { /* the licence statements stay */ });
   }
   paintTimes();
 })();
