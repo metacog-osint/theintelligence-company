@@ -399,6 +399,68 @@ the files for 23 Nov.</li>
 <li>The replay method and its figures:
 <a href="https://cop.theintelligence.company/scoring#triage" target="_blank" rel="noopener" aria-describedby="newtab">How COP reads it&nbsp;<span aria-hidden="true">↗</span></a>.</li>
 </ul>
+
+<h2 class="tagging-h" id="suite-bahrain-after-action">Every layer: Iranian drone attacks on Bahrain, 15 November 2026, read after the event</h2>
+<p class="tagging-lede"><strong>The event.</strong> Early on 15 Nov 2026 sirens sounded across Bahrain. Its military
+said air defences intercepted several Iranian aerial attacks; the IRGC said it attacked a US base in Bahrain with six
+drones, and US Central Command said it shot down two, with no injuries or damage (Reuters, as carried by CNBC and
+others). At sea, UKMTO logged attacks on tankers in the Southern Arabian Gulf at
+<time datetime="2026-11-15T02:00:00Z" data-tic="time">02:00 UTC</time> on 15 Nov and in the Strait of Hormuz at
+<time datetime="2026-11-16T07:08:00Z" data-tic="time">07:08 UTC</time> on 16 Nov. The US Embassy in Manama issued a
+security alert at <time datetime="2026-11-15T20:33:00Z" data-tic="time">20:33 UTC</time>.</p>
+
+<p class="tagging-lede"><strong>How it was read.</strong> This case is an after-action review, not a finding a program
+published. It replays COP's end-of-day copies for 13 to 17 Nov, layer by layer, and lists every miss. The full text,
+with each source and table, is in the
+<a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/worked-example-bahrain-2026-11-15.md" target="_blank" rel="noopener" aria-describedby="newtab">worked example&nbsp;<span aria-hidden="true">↗</span></a>.</p>
+
+<h3 class="tagging-h">What each layer showed</h3>
+<ul class="points">
+<li><strong>Watchfloor:</strong> press reports of violence in Bahrain at 5.3 times their usual level on 13 Nov, the
+day Iran said it struck a US radar there, and 31.6 times on 15 Nov. Its Iran and Red Sea zone, which covers Iran and
+Yemen, read about usual on 15 Nov.</li>
+<li><strong>Noisefloor:</strong> GPS interference near Abu Dhabi, Dubai and Doha, and a new false-position area near
+Manama in the data of 15 Nov. Interference is a standing condition across the Gulf, and daily readings cannot place
+it within the day.</li>
+<li><strong>Cordon:</strong> the Manama embassy alert on 15 Nov; six EASA airspace bulletins reissued on 16 Nov.</li>
+<li><strong>Blackout and Vis:</strong> no outage; green operational weather.</li>
+<li><strong>Wake:</strong> UKMTO's reports of the tanker attacks were not in COP until the 17 Nov copy.</li>
+<li><strong>COP's area check:</strong> "partial" on every day from 15 to 17 Nov under the rules then in force, never
+"converged".</li>
+</ul>
+
+<h3 class="tagging-h">What this establishes</h3>
+<ul class="points">
+<li>The sites collected most of the event, each part dated and sourced, but COP did not put them together as one
+picture on the day.</li>
+<li>The clearest signal, the press count, rose after attacks that had already happened. Nothing in this case moved
+first.</li>
+<li>Read with COP's rules of 15 Dec, the same copies give three of four signals on 16 Nov instead of two: an embassy
+alert now counts as a notice, a scheduled bulletin renewal is background, and press reporting is a signal.</li>
+</ul>
+
+<h3 class="tagging-h">What it does not establish</h3>
+<ul class="points">
+<li>That the area check now works. The rules that read three signals were written after this event, with it in view.</li>
+<li>Any lead time. COP's replay of past crises found no public indicator that reliably moved before them, so no
+lead-time claim is made here.</li>
+<li>Whether Bahrain closed its airspace. No public source we may reuse covers it, and no report of a closure was found.</li>
+<li>How often the check would catch the next event, or read "partial" on a day when nothing happened. One case
+chosen after the fact cannot show either.</li>
+<li>Anything about the GPS readings as a signal of this attack: on 15 Dec interference had been present in the area on
+27 of 32 archived days, and the check now treats it as at its usual rate.</li>
+</ul>
+
+<h3 class="tagging-h">Check it yourself</h3>
+<ul class="points">
+<li>COP's archived copies:
+<a href="https://github.com/metacog-osint/cop/releases/tag/snapshots-2026-11" target="_blank" rel="noopener" aria-describedby="newtab">snapshots-2026-11&nbsp;<span aria-hidden="true">↗</span></a>,
+the files for 13 to 17 Nov; the area check is <code>tools/three_signal.py</code> in COP's public repository.</li>
+<li>The full replay, its tables and its sources:
+<a href="https://github.com/metacog-osint/tic-doctrine/blob/main/docs/worked-example-bahrain-2026-11-15.md" target="_blank" rel="noopener" aria-describedby="newtab">worked example&nbsp;<span aria-hidden="true">↗</span></a>.</li>
+<li>How COP's direction of concern moved, month by month:
+<a href="https://cop.theintelligence.company/direction/" target="_blank" rel="noopener" aria-describedby="newtab">Direction by month&nbsp;<span aria-hidden="true">↗</span></a>.</li>
+</ul>
 </main>
 
 <footer class="foot">
