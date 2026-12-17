@@ -17,6 +17,7 @@ const RECORDS = {
   "https://tic-sitecheck.metacog.workers.dev/": fixture("sitecheck-run.json"),
   "https://tic-sitecheck.metacog.workers.dev/history": fixture("sitecheck-history.json"),
   "https://cop.theintelligence.company/data/health.json": fixture("cop-health-status.json"),
+  "https://cop.theintelligence.company/data/sources.json": fixture("cop-sources.json"),
 };
 
 let browser, site;
@@ -70,7 +71,7 @@ test("Status lists each checked page and each program COP reads, in words, with 
     assert.equal(data[2][2], "unknown", "no time is invented for a program COP could not read");
     assert.match(await t.page.textContent("#st-data .st-sum"), /^1 of 3 programs on time\. COP's picture of /);
     assert.deepEqual(t.errors, []);
-    assert.deepEqual(t.strays, [], "the page reads only its three records");
+    assert.deepEqual(t.strays, [], "the page reads only its four records");
   } finally { await t.close(); }
 });
 
@@ -87,6 +88,23 @@ test("Sources fills each program's block from its own licence statement, and lea
     assert.equal(await t.page.$$eval("section.src", (n) => n.length), 17);
     assert.equal(await t.page.$$eval("section.src > p > a", (n) => n.length), 17, "every program keeps its own Sources link");
     assert.match(await t.page.textContent("#src-asof"), /^As COP read each program's feed, .*C[SD]T\.$/);
+    assert.deepEqual(t.errors, []);
+    assert.deepEqual(t.strays, []);
+  } finally { await t.close(); }
+});
+
+test("Sources lists each program's sources by name and licence from COP's catalog, ten first and the rest under Show all", async () => {
+  const t = await open("/sources/");
+  try {
+    const first = await rowsOf(t.page, '[data-src-program="elements"] .src-live > .tagging-scroll');
+    assert.equal(first.length, 10);
+    assert.deepEqual(first[0], ["GDACS", "Credited; free to use"]);
+    assert.deepEqual(first[2], ["Source D", "None stated"], "a source with no licence says so");
+    assert.equal(await t.page.textContent('[data-src-program="elements"] details summary'), "Show all 11");
+    assert.deepEqual(await rowsOf(t.page, '[data-src-program="elements"] details'), [["USGS Earthquake Hazards", "US public domain"]]);
+    assert.equal(await t.page.$$eval('[data-src-program="relief"] .src-live table tbody tr', (n) => n.length), 2);
+    assert.equal(await t.page.$$eval('[data-src-program="cop"] .src-live table', (n) => n.length), 0, "a program the catalog does not name keeps its link alone");
+    assert.match(await t.page.textContent("#src-cat-asof"), /^Source names and licences as COP's catalog read them, .*C[SD]T\.$/);
     assert.deepEqual(t.errors, []);
     assert.deepEqual(t.strays, []);
   } finally { await t.close(); }

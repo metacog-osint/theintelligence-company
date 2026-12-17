@@ -91,10 +91,22 @@ test("a failing source is counted as failing, never folded into a quiet total", 
   assert.equal(S.laneLine({ lanes: { a: { state: "fresh" } } }), "1 source: 1 fresh");
 });
 
-test("the status script names its three records as constants, so the CSP test can see their origins", () => {
+test("the status script names its four records as constants, so the CSP test can see their origins", () => {
   const src = read("site/status/status.js");
   const urls = [...src.matchAll(/var [A-Z_]+ = "(https:\/\/[^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(urls.map((u) => new URL(u).origin).sort(), [
-    "https://cop.theintelligence.company", "https://tic-sitecheck.metacog.workers.dev", "https://tic-sitecheck.metacog.workers.dev"]);
+    "https://cop.theintelligence.company", "https://cop.theintelligence.company", "https://tic-sitecheck.metacog.workers.dev", "https://tic-sitecheck.metacog.workers.dev"]);
   assert.ok(!/\sstyle=\\?["']/.test(src) && !/innerHTML/.test(src), "no inline styles and no innerHTML");
+});
+
+test("sourcesFor lists a program's named sources in name order and skips unnamed ones", () => {
+  const cat = { sources: [
+    { id: "b", name: "beta feed", licence: "CC0", programs: ["x", "y"] },
+    { id: "a", name: "Alpha feed", programs: ["x"] },
+    { id: "n", name: "", licence: "z", programs: ["x"] },
+    { id: "o", name: "Other", licence: "z", programs: ["y"] },
+  ] };
+  assert.deepEqual(plain(S.sourcesFor(cat, "x")).map((r) => [r.name, r.licence]), [["Alpha feed", ""], ["beta feed", "CC0"]]);
+  assert.deepEqual(plain(S.sourcesFor({}, "x")), []);
+  assert.deepEqual(plain(S.sourcesFor(null, "x")), []);
 });

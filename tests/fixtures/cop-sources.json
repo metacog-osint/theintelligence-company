@@ -1,0 +1,20 @@
+{
+ "generated_at": "2026-12-09T17:00:00Z",
+ "count": 14,
+ "sources": [
+  {"id": "usgs-quakes", "name": "USGS Earthquake Hazards", "licence": "US public domain", "programs": ["elements"]},
+  {"id": "gdacs", "name": "GDACS", "licence": "Credited; free to use", "programs": ["elements", "relief"]},
+  {"id": "nhc", "name": "NOAA National Hurricane Center", "licence": "US public domain", "programs": ["elements"]},
+  {"id": "s04", "name": "Source D", "licence": "", "programs": ["elements"]},
+  {"id": "s05", "name": "Source E", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s06", "name": "Source F", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s07", "name": "Source G", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s08", "name": "Source H", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s09", "name": "Source I", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s10", "name": "Source J", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "s11", "name": "Source K", "licence": "CC BY 4.0", "programs": ["elements"]},
+  {"id": "ifrc", "name": "IFRC GO", "licence": "CC BY 4.0", "programs": ["relief"]},
+  {"id": "x", "name": "", "licence": "x", "programs": ["elements"]},
+  {"id": "ocr", "name": "HHS OCR breach portal", "licence": "No reuse terms stated", "programs": ["vigil"]}
+ ]
+}
