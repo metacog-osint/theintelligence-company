@@ -131,6 +131,13 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [30], hours: [3, 21] },
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [20], hours: [7] },
   { repo: "metacog-osint/noise-floor", workflow: "swx.yml", ref: "main", minutes: [55], hours: [20] },
+  // Noisefloor's radiosonde day (sonde.yml, ideas#1164, 18 Dec 2026): a start with no days given makes yesterday whole
+  // (its 18Z flights launched after the PNT/SATCOM-SA daily's 1500Z cutoff, which the next daily's period holds) and,
+  // from 13:30 UTC, today's file, partial. Its own crons (06:40, 09:40, 13:50, 14:20) fired at 13:21-19:06 UTC on 17-18
+  // Dec, so today's file landed at 15:58, after pntsa's 15:05 cutoff. 11:20 makes yesterday whole after the adsb.lol
+  // day's spoofing clusters are usually out; today's file is a look, below. Its gate ends a start with nothing to make
+  // in seconds. Public repo, so its minutes are free. Its own crons are the fallback.
+  { repo: "metacog-osint/noise-floor", workflow: "sonde.yml", ref: "main", minutes: [20], hours: [11] },
 ];
 
 // The file that marks yesterday's (UTC) adsb.lol day as published: daily.yml uploads <day>.map.json to the month's
@@ -141,18 +148,32 @@ export function adsbDayFile(when) {
   return `https://github.com/metacog-osint/noise-floor/releases/download/pnt-data-${day.slice(0, 7)}/${day}.map.json`;
 }
 
+// Today's (UTC) radiosonde file: sonde.yml makes it, partial, from 13:30 UTC, and the PNT/SATCOM-SA cutoff reads it
+// at 15:05. Only its absence matters here: a partial file made after 13:30 is today's last until the next morning.
+export function sondeDayFile(when) {
+  return `https://github.com/metacog-osint/noise-floor/releases/download/sonde-data/${when.toISOString().slice(0, 10)}.sonde.json`;
+}
+
 // Looks: hourly from 08 to 16 UTC, for a day adsb.lol posts after the JOBS starts above (it has come as late as 15:27).
 // Nothing is started once `file` is there, so on most days these start nothing; that is why they may share a minute
 // with a job (no minute is free in every one of these hours).
 export const LOOKS = [
   { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25],
     hours: [8, 9, 10, 11, 12, 13, 14, 15, 16], file: adsbDayFile },
+  // Today's radiosonde file before pntsa's 15:05 cutoff (ideas#1164). 14:15 leaves the 12Z flights (launched about
+  // 11:30) time to land: a flight heard in the last 20 minutes is left out as still in the air. A run takes 2 to 18
+  // minutes, so 14:40 is the second try that still lands before the cutoff. 13 and 14 UTC have no free job slot.
+  { repo: "metacog-osint/noise-floor", workflow: "sonde.yml", ref: "main", minutes: [15, 40], hours: [14],
+    file: sondeDayFile },
 ];
 
 // Checks: nothing is started. At 16:55, half an hour after the last look (a day takes about 25 minutes to process), a
-// file still missing is reported to Healthchecks, like a failed start.
+// file still missing is reported to Healthchecks, like a failed start. At 14:55, ten minutes before pntsa's cutoff,
+// today's radiosonde file still missing is reported the same way.
 export const CHECKS = [
   { name: "metacog-osint/noise-floor adsb.lol day", minutes: [55], hours: [16], file: adsbDayFile },
+  { name: "metacog-osint/noise-floor radiosonde day (today, for the 15:05 cutoff)", minutes: [55], hours: [14],
+    file: sondeDayFile },
 ];
 
 // Is the file there? true for a 200 or GitHub's redirect to the download, false for a 404. Throws, saying why, when

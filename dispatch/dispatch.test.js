@@ -1,7 +1,7 @@
 // Run with `node --test` in dispatch/. No network: fetch is replaced by a recorder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { JOBS, LOOKS, CHECKS, adsbDayFile, exists, due, run, dispatch, withRetries } from "./dispatch.js";
+import { JOBS, LOOKS, CHECKS, adsbDayFile, sondeDayFile, exists, due, run, dispatch, withRetries } from "./dispatch.js";
 
 const at = (min, hour = 3) => new Date(Date.UTC(2026, 10, 6, hour, min));
 
@@ -439,14 +439,48 @@ test("the file watched is yesterday's UTC day in its month's release", () => {
 });
 
 test("looks for a late day run at :25 from 08 to 16 UTC, carrying on from the daily job's hours", () => {
-  assert.equal(LOOKS.length, 1);
-  assert.deepEqual([LOOKS[0].repo, LOOKS[0].workflow, LOOKS[0].ref], ["metacog-osint/noise-floor", "daily.yml", "main"]);
+  const daily = LOOKS.filter((l) => l.workflow === "daily.yml");
+  assert.equal(daily.length, 1);
+  assert.deepEqual([daily[0].repo, daily[0].ref], ["metacog-osint/noise-floor", "main"]);
   const hours = (list) => [...Array(24).keys()].filter((h) => due(list, at(25, h)).some((j) => j.workflow === "daily.yml"));
   assert.deepEqual(hours(JOBS), [4, 5, 6, 7]);
   assert.deepEqual(hours(LOOKS), [8, 9, 10, 11, 12, 13, 14, 15, 16]);
   for (let h = 0; h < 24; h++) {
-    for (let m = 0; m < 60; m += 5) if (m !== 25) assert.deepEqual(due(LOOKS, at(m, h)), [], `${h}:${m}`);
+    for (let m = 0; m < 60; m += 5) if (m !== 25) assert.deepEqual(due(daily, at(m, h)), [], `${h}:${m}`);
   }
+});
+
+test("today's radiosonde file: looks at 14:15 and 14:40, a check at 14:55, before pntsa's 15:05 cutoff", () => {
+  const sonde = LOOKS.filter((l) => l.workflow === "sonde.yml");
+  assert.equal(sonde.length, 1);
+  assert.equal(sonde[0].repo, "metacog-osint/noise-floor");
+  const slots = [];
+  for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 5) if (due(sonde, at(m, h)).length) slots.push(`${h}:${m}`);
+  assert.deepEqual(slots, ["14:15", "14:40"]);
+  const check = CHECKS.find((c) => c.file === sondeDayFile);
+  assert.deepEqual([check.minutes, check.hours], [[55], [14]]);
+  assert.equal(sondeDayFile(new Date("2026-12-18T14:15:00Z")),
+    "https://github.com/metacog-osint/noise-floor/releases/download/sonde-data/2026-12-18.sonde.json");
+  // yesterday is made whole in the morning, as a job
+  const job = JOBS.filter((j) => j.workflow === "sonde.yml");
+  assert.deepEqual(job.map((j) => [j.minutes, j.hours]), [[[20], [11]]]);
+});
+
+test("a sonde look starts the sonde job only while today's file is missing", async () => {
+  const missing = world(404);
+  await run(env, at(15, 14), [], missing.fetcher);
+  assert.equal(missing.calls[0].url, sondeDayFile(at(15, 14)));
+  assert.equal(missing.started().filter((c) => c.url.includes("/noise-floor/actions/workflows/sonde.yml/")).length, 1);
+  const there = world(302);
+  await run(env, at(40, 14), [], there.fetcher);
+  assert.equal(there.started().length, 0);
+});
+
+test("today's radiosonde file still missing at 14:55 is reported", async () => {
+  const w = world(404);
+  await assert.rejects(run(env, at(55, 14), [], w.fetcher, noSleep), /radiosonde day .*not published: .*sonde-data\/2026-11-0\d\.sonde\.json/);
+  assert.equal(w.started().length, 0);
+  assert.equal(w.pings()[0].url, "https://hc.example/p/fail");
 });
 
 test("a look starts nothing when the day is published, and leaves the other jobs in its minute alone", async () => {
@@ -492,10 +526,11 @@ test("exists reads 200 and 302 as there, 404 as missing, and anything else as no
   await assert.rejects(exists("u", answer(403)), (e) => e.retryable === false);
 });
 
-test("the one check is at 16:55, half an hour after the last look", () => {
-  assert.equal(CHECKS.length, 1);
-  assert.deepEqual([CHECKS[0].minutes, CHECKS[0].hours], [[55], [16]]);
-  assert.equal(Math.max(...LOOKS[0].hours), 16);
+test("the adsb.lol check is at 16:55, half an hour after the last look", () => {
+  const adsb = CHECKS.filter((c) => c.file === adsbDayFile);
+  assert.equal(adsb.length, 1);
+  assert.deepEqual([adsb[0].minutes, adsb[0].hours], [[55], [16]]);
+  assert.equal(Math.max(...LOOKS.find((l) => l.workflow === "daily.yml").hours), 16);
 });
 
 test("a day still missing at 16:55 is reported to Healthchecks and thrown, with nothing started", async () => {
