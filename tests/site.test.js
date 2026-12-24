@@ -462,10 +462,11 @@ test("each Latest item keeps its bold topic and a body for the feed to fill", ()
   }
 });
 
-test("the COP item links COP's daily brief (ideas#259)", () => {
+test("the COP item links COP's daily brief, monthly direction and interests demo (ideas#259)", () => {
   const cop = /<article class="latest-item" id="latest-cop">([\s\S]*?)<\/article>/.exec(INDEX)[1];
   assert.match(cop, /<a class="latest-link" href="https:\/\/cop\.theintelligence\.company\/brief\/"[^>]*>Today's brief/);
   assert.match(cop, /<a class="latest-link" href="https:\/\/cop\.theintelligence\.company\/direction\/"[^>]*>Direction of concern, by month/);
+  assert.match(cop, /<a class="latest-link" href="https:\/\/cop\.theintelligence\.company\/interests"[^>]*>Match an interests file to today's findings/);
 });
 
 test("no site file is left over from editing (backups, notes, scratch)", () => {
