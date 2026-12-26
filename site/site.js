@@ -169,7 +169,12 @@
   window.ticNoisefloor.then(function (b) {
     var day = plainDay(b.freshness && b.freshness.aircraft_day);
     setItem("latest-noisefloor", "Noisefloor" + (day ? " · " + day : ""), b.brief);
-    setFresh("noisefloor", b.built_utc || (b.freshness && b.freshness.board_built));
+    // The board is rebuilt several times a day even when no new aircraft day has arrived, so a build time would read
+    // "Updated 2 h ago" over aircraft data that is days old. Past two UTC days the card shows the aircraft day instead.
+    var ad = b.freshness && b.freshness.aircraft_day;
+    var adT = /^\d{4}-\d{2}-\d{2}$/.test(ad || "") ? Date.parse(ad + "T00:00:00Z") : NaN;
+    var stale = !isNaN(adT) && Math.floor(Date.now() / 86400000) - Math.floor(adT / 86400000) > 2;
+    setFresh("noisefloor", stale ? ad + "T00:00:00Z" : (b.built_utc || (b.freshness && b.freshness.board_built)));
   }).catch(function () { /* keep the static line */ });
 
   // Vigil: new victim claims on ransomware leak sites for the latest complete day. `brief` comes with group names

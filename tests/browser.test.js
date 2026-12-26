@@ -193,6 +193,17 @@ describe('"Updated … ago" in the product list', () => {
     } finally { await t.close(); }
   });
 
+  test("Noisefloor's line shows the aircraft day, not the build time, once that day is more than two days old", async () => {
+    const board = sample("NOISEFLOOR");
+    const t = await open("/", { feeds: { NOISEFLOOR: { json: { ...board, freshness: { ...board.freshness, aircraft_day: "2026-11-01" } } } } });
+    try {
+      const rows = Object.fromEntries((await fresh(t.page)).map((r) => [r.name, r]));
+      assert.equal(rows.Noisefloor.text, "Updated 7 days ago · running late", "aircraft day 1 Nov, read at 7 Nov 18:00 UTC; the board was built 7 Nov 16:00");
+      assert.equal(rows.Noisefloor.datetime, "2026-11-01T00:00:00.000Z");
+      clean(t);
+    } finally { await t.close(); }
+  });
+
   test("the tooltip gives the full time in the viewer's zone, and says why a program is late", async () => {
     const t = await open();
     try {
