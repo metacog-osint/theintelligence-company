@@ -320,3 +320,16 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 }
 .src-more { margin: 8px 0 24px; }
 .src-more > summary { cursor: pointer; color: var(--acc); }
+
+/* Glossary page */
+.gloss-jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 8px; }
+.gloss-jump a, .gloss-foot a { color: var(--acc); }
+.gloss-jump a { display: inline-flex; align-items: center; min-height: 32px; }
+.gloss { margin: 0; max-width: 52em; }
+.gloss-row { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.gloss dt { font-weight: 600; color: var(--ink); scroll-margin-top: 80px; }
+.gloss dfn { font-style: normal; }
+.gloss dd { margin: 0; }
+.gloss-row:has(dt:target) { box-shadow: inset 3px 0 0 var(--mark); padding-left: 12px; }
+@media (max-width: 640px) { .gloss-row { grid-template-columns: 1fr; } }
+abbr[title], .term[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }

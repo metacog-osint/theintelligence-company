@@ -491,3 +491,18 @@ test("security.txt (RFC 9116) and favicon.ico are served", () => {
   assert.ok(!ign.includes("**/.*"), "the ignore list must not hide .well-known");
   assert.ok(existsSync(path.join(SITE, "favicon.ico")), "site/favicon.ico exists");
 });
+
+test("the glossary page: one entry per id, and the ids other sites link to exist", () => {
+  const g = read("site/glossary/index.html");
+  assert.match(g, /<title>Glossary · The Intelligence Company<\/title>/);
+  assert.ok(!/<script>(?!<\/)/.test(g), "no inline script under the CSP");
+  const ids = [...g.matchAll(/<dt id="([a-z0-9-]+)">/g)].map((m) => m[1]);
+  assert.ok(ids.length > 50, "the glossary lists its terms");
+  assert.equal(new Set(ids).size, ids.length, "each term id is used once");
+  // Watchfloor (more-context web/app.js) links https://theintelligence.company/glossary/#<id> for these.
+  for (const id of ["baseline", "claimed-reported-assessed", "escalation", "framing", "freshness", "gdelt", "goldstein-scale",
+    "news-attention", "news-tone", "pai", "report", "source-group", "unusual", "watch-zone", "z-score"]) {
+    assert.ok(ids.includes(id), `/glossary/#${id} has an entry`);
+  }
+  assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
+});
