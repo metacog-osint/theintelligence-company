@@ -185,6 +185,21 @@ test("the site draws a new table in place of the old: one opened in full stays o
   } finally { await t.close(); }
 });
 
+test("the site empties the wrapper and draws a new table: the removed table's find box and bar go too", async () => {
+  const t = await open(TABLE(40, " data-tic-fold-find").replace(' id="t"', ' id="t0"'));
+  try {
+    await t.page.waitForFunction(() => document.querySelector(".tic-fold-more")?.textContent === "Show all 40");
+    await t.page.evaluate((html) => {
+      const w = document.querySelector(".tic-fold-box");
+      w.innerHTML = html;
+    }, TABLE(45, " data-tic-fold-find").replace(' id="t"', ' id="t1"').replace(/^<div class="scroll">|<\/div>$/g, ""));
+    await t.page.waitForFunction(() => document.querySelector(".tic-fold-more")?.textContent === "Show all 45");
+    assert.equal(await t.page.$$eval(".tic-fold-bar", (b) => b.length), 1, "one bar");
+    assert.equal(await t.page.$$eval(".tic-fold-find", (b) => b.length), 1, "one find box");
+    assert.equal(await t.page.$$eval(".tic-fold-find input", (i) => i.map((x) => x.getAttribute("aria-controls"))[0]), "t1");
+  } finally { await t.close(); }
+});
+
 // The row sits wholly inside the window, just under its header row, and the window is on screen.
 const rowShown = (page, id) => page.evaluate((id) => {
   const r = document.getElementById(id).getBoundingClientRect();
