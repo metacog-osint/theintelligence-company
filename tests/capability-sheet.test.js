@@ -126,7 +126,7 @@ test("the sheet follows the hub's page rules and makes no claim the records don'
   assert.ok(!/<script>(?!<\/)/.test(PAGE) && !/\sstyle="/.test(PAGE), "no inline script or style under the CSP");
   assert.ok(PAGE.includes('<script src="/status/status.js"></script>'), "the page fills itself with status.js");
   const foot = /<footer[\s\S]*<\/footer>/.exec(PAGE)[0];
-  assert.match(foot, /&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND\/MN/);
+  assert.match(foot, /&copy; 2026 Thomas Brummer · The Intelligence Company</);
   assert.match(foot, /No analytics or tracking\./);
   for (const m of PAGE.matchAll(/<a href="(https:[^"]+)"([^>]*)>/g)) {
     assert.match(m[2], /target="_blank" rel="noopener" aria-describedby="newtab"/, `${m[1]} opens a new tab and says so`);

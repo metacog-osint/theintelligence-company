@@ -356,10 +356,10 @@ test("place ids never repeat across areas, so field reports can't mix them up", 
   }
 });
 
-test("the page names the area where it used to say Fargo-Moorhead, and keeps the house location in the footer", () => {
+test("the page names the area where it used to say Fargo-Moorhead, and the footer gives no house location", () => {
   assert.match(HTML, /<h1>Veterans Day in <span class="area-name">Fargo-Moorhead<\/span><\/h1>/);
   assert.match(HTML, /<span id="drive-safe-transit">/);
-  assert.match(/<footer[\s\S]*<\/footer>/.exec(HTML)[0], /Fargo-Moorhead, ND\/MN/);
+  assert.doesNotMatch(/<footer[\s\S]*<\/footer>/.exec(HTML)[0], /Fargo|Moorhead/);
   assert.match(SCRIPTS["app.js"], /AREA\.center_label/, "the location line names the area's centre");
 });
 
