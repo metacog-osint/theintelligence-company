@@ -262,7 +262,7 @@ test("the Status and Sources pages are linked from the footer, listed in the sit
     assert.ok(html.includes(`<link rel="canonical" href="https://theintelligence.company/${dir}/">`), `${dir}: canonical`);
     assert.ok(!/<script>(?!<\/)/.test(html) && !/\sstyle="/.test(html), `${dir}: no inline script or style under the CSP`);
     assert.ok(html.includes('<script src="/status/status.js"></script>'), `${dir}: loads status.js`);
-    assert.match(footerOf(html), /&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND\/MN/, `${dir}: footer`);
+    assert.match(footerOf(html), /&copy; 2026 Thomas Brummer · The Intelligence Company · Updated/, `${dir}: footer`);
     assert.match(footerOf(html), /No analytics or tracking\./, `${dir}: the privacy line`);
     for (const l of links(html).filter((l) => /^https:/.test(l.attrs.href))) {
       assert.equal(l.attrs.target, "_blank", `${dir}: ${l.attrs.href} opens a new tab`);
@@ -404,7 +404,7 @@ test("wording the notes rule out stays out (GNSS, Moorhead, Minnesota, 25-year)"
   for (const [file, src] of Object.entries(files)) {
     assert.ok(!/\bGNSS\b/.test(src), `${file}: say GPS, not GNSS`);
     assert.ok(!/contested radio spectrum/i.test(src), `${file}: "the contested radio spectrum"`);
-    assert.ok(!/Moorhead,\s+Minnesota/i.test(src), `${file}: the label is "Fargo-Moorhead, ND/MN"`);
+    assert.ok(!/Moorhead,\s+Minnesota/i.test(src), `${file}: no home location`);
     assert.ok(!/\b25-year\b/i.test(src), `${file}: "25-year" before a noun reads as an age`);
   }
 });
@@ -448,9 +448,10 @@ test("the hub offers no paid work: no Work with us section, nav item or button (
   }
 });
 
-test('"Fargo-Moorhead, ND/MN" is in the top bar and in both footers', () => {
-  assert.match(/<div class="util">[\s\S]*?<\/div>/.exec(INDEX)[0], /Fargo-Moorhead, ND\/MN/);
-  for (const [page, html] of Object.entries(HTML_PAGES)) assert.match(footerOf(html), /Fargo-Moorhead, ND\/MN/, page);
+test("no hub page, preview or manifest gives a home location (28 Dec 2026)", () => {
+  const files = ["index.html", "404.html", "site.webmanifest", ...readdirSync(SITE, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(path.join(SITE, d.name, "index.html"))).map((d) => `${d.name}/index.html`)];
+  for (const f of files) assert.ok(!/Fargo|Moorhead|Red River|North Dakota|addressLocality/i.test(read(`site/${f}`)), f);
 });
 
 test("each Latest item keeps its bold topic and a body for the feed to fill", () => {

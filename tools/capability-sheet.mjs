@@ -105,7 +105,7 @@ ${g.programs.map((p) => {
 <meta property="og:image" content="https://theintelligence.company/img/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, built in the Red River Valley.">
+<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from the seabed to orbit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
@@ -123,7 +123,7 @@ ${g.programs.map((p) => {
 <header>
 <div class="util">
   <div class="wrap util-inner">
-    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span>Publicly available information only</span>
     <span class="util-time"><span id="time-settings"></span></span>
   </div>
 </div>
@@ -189,8 +189,8 @@ ${standards.map((s) => `      <li><strong>${esc(s.rule)}.</strong> ${esc(s.text)
 
 <footer class="foot">
   <div class="wrap foot-inner">
-    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN</p>
-    <p><a href="/about/">About</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>, under the AGPL-3.0 licence</p>
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company</p>
+    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>, under the AGPL-3.0 licence</p>
     <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
   </div>
 </footer>
