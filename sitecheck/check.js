@@ -104,6 +104,8 @@ export function judge(site, seen) {
       problems.push("data-sitecheck missing from the page");
     }
   }
+  // A broken feed (feeds.js) does not break the page, so it is a warning.
+  if (seen.feeds && !seen.feeds.ok) warnings.push(`feed: ${clip(seen.feeds.problem)}`);
   return {
     id: site.id,
     url: site.url,
@@ -117,6 +119,7 @@ export function judge(site, seen) {
     load_ms: seen.probe ? seen.probe.load_ms : null,
     title: seen.probe ? seen.probe.title : null,
     map: seen.probe ? seen.probe.map : null,
+    feeds: seen.feeds || null,
     console_errors: (seen.console_errors || []).slice(0, 5),
     failed_requests: (seen.failed_requests || []).slice(0, 5),
   };
@@ -193,7 +196,7 @@ function repeatedTrouble(results, history) {
 // tic-sitecheck/1.2 adds, for sites that passed: retried (on the second try) and warnings (the check may be out of
 // date); not_retried (failed sites the run had no time to open again); repeated (sites not clean on STREAK_RUNS runs in
 // a row, with the reason); and on each result warnings, tries, first_try and not_retried. Readers that go by failed
-// and results[].ok are unchanged. history is the stored history, newest first, for repeated.
+// and results[].ok are unchanged. tic-sitecheck/1.3 adds feeds on each result: what feeds.js read, or null. history is the stored history, newest first, for repeated.
 export function summarize(results, startedAt, finishedAt, history = []) {
   const failed = results.filter((r) => !r.ok);
   const passed = results.filter((r) => r.ok);

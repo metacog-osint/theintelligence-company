@@ -1,6 +1,7 @@
 // tic-sitecheck: opens every Intelligence Company site in a real headless browser twice a day (Cloudflare Browser
 // Run, included in Workers Paid since 17 Nov 2026) and checks what a visitor would see: the page answers, its
-// scripts run (the house bar mounts), no uncaught script error, and, where a site has one, its map draws.
+// scripts run (the house bar mounts), no uncaught script error, and, where a site has one, its map draws. It also
+// reads each site's Atom feed (feeds.js).
 //
 // The suite's latest run is public JSON at the Worker's address (/; /history for the last runs), and a Healthchecks.io
 // check (secret HC_PING_URL) gets a ping each run, or /fail, which emails the check's owner, when a site failed or
@@ -9,6 +10,7 @@
 import puppeteer from "@cloudflare/puppeteer";
 import { SITES } from "./sites.js";
 import { probe, declared } from "./probe.js";
+import { checkFeeds } from "./feeds.js";
 import {
   judge, summarize, brief, publicRecord, report, logLine, clip, checkAll, within, declaredSelector,
   REAL_CLOCK, LOAD_TIMEOUT_MS, EXPECT_TIMEOUT_MS, SETTLE_MS, HISTORY_RUNS, MIN_MAP_PX,
@@ -16,8 +18,10 @@ import {
 
 const UA_SUFFIX = " tic-sitecheck (+https://theintelligence.company)";
 
-async function checkSite(browser, site, clock) {
+async function checkSite(browser, site, clock, getFeed) {
   const seen = { console_errors: [], page_errors: [], failed_requests: [] };
+  // Read while the page loads; checkFeeds never throws.
+  const feeds = checkFeeds(site, getFeed, clock.now());
   const page = await browser.newPage();
   try {
     await page.setViewport({ width: 1366, height: 900 });
@@ -44,6 +48,7 @@ async function checkSite(browser, site, clock) {
   } finally {
     await page.close().catch(() => {});
   }
+  seen.feeds = await feeds;
   return judge(site, seen);
 }
 
@@ -54,6 +59,7 @@ export async function runChecks(env, deps = {}) {
     launch = (binding) => puppeteer.launch(binding),
     clock = REAL_CLOCK,
     fetcher = (...a) => fetch(...a),
+    getFeed = (...a) => fetch(...a),
     log = (line) => console.log(line),
   } = deps;
   const started = clock.now();
@@ -61,7 +67,7 @@ export async function runChecks(env, deps = {}) {
   let results;
   try {
     // One page at a time: browser time is what's billed, and it keeps one slow site from crowding another.
-    results = await checkAll(SITES, (s) => checkSite(browser, s, clock), clock, { start: started });
+    results = await checkAll(SITES, (s) => checkSite(browser, s, clock, getFeed), clock, { start: started });
   } finally {
     await within(clock, 10_000, browser.close().catch(() => {}), () => {});
   }
