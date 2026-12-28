@@ -2,7 +2,7 @@
 // it. worker.js drives the browser and hands each page's raw readings to judge().
 
 // How long a page may take to answer and fire its load event, and how long its expected element may take after
-// that. Measured 17 Nov 2026 in headless Edge from Fargo-Moorhead: every site loaded in under 4 s.
+// that. Measured 17 Nov 2026 in headless Edge: every site loaded in under 4 s.
 export const LOAD_TIMEOUT_MS = 30_000;
 export const EXPECT_TIMEOUT_MS = 15_000;
 // A page with no expected element gets this long after load for its scripts to mount the house bar.
@@ -191,7 +191,7 @@ function repeatedTrouble(results, history) {
   return out;
 }
 
-// The run's record: what is stored in KV and served at /. results holds the hub and the suite programs;
+// The run's record, as stored in KV; publicRecord() below is what the Worker serves. results holds the hub and the suite programs;
 // other_work (tic-sitecheck/1.1, 24 Nov 2026) holds the other pages on the domain. The counts and failed cover both.
 // tic-sitecheck/1.2 adds, for sites that passed: retried (on the second try) and warnings (the check may be out of
 // date); not_retried (failed sites the run had no time to open again); repeated (sites not clean on STREAK_RUNS runs in
@@ -222,11 +222,30 @@ export function brief(run) {
     finished_at: run.finished_at,
     ok: run.ok,
     sites: run.sites,
+    other_sites: (run.other_work || []).length,
     failed: run.failed,
     retried: run.retried || [],
     warnings: run.warnings || [],
     repeated: (run.repeated || []).map((x) => x.id),
   };
+}
+
+// What the Worker serves: the hub and the suite programs only. The pages outside the suite (group "other" in
+// sites.js) are still opened, stored and reported to Healthchecks. key is "latest" (one run) or "history" (rows of
+// brief()). The counts are the suite's too: a stored count less the other pages in it. tic-sitecheck/1.3.
+export function publicRecord(key, stored, otherIds) {
+  const other = new Set(otherIds);
+  const id = (x) => (typeof x === "string" ? x : x && x.id);
+  const suite = (list) => (list || []).filter((x) => !other.has(id(x)));
+  const strip = (row) => {
+    const { other_work: _, other_sites: counted, ...rest } = row;
+    const n = row.results ? [...row.results, ...(row.other_work || [])].filter((r) => other.has(r.id)).length : counted ?? other.size;
+    const failed = (row.failed || []).length - suite(row.failed).length;
+    const out = { ...rest, sites: row.sites - n, ok: row.ok - (n - failed) };
+    for (const k of ["failed", "retried", "not_retried", "warnings", "repeated", "results"]) if (row[k]) out[k] = suite(row[k]);
+    return out;
+  };
+  return key === "history" ? stored.map(strip) : strip(stored);
 }
 
 // The run's one line in Workers Logs.

@@ -57,14 +57,13 @@ test("the availability line counts the kept runs that found every page open, and
   assert.equal(S.dayText("soon"), "");
 });
 
-test("programs sit under the registry's layers in the registry's order: every layer first, tools last", () => {
+test("programs sit under the registry's layers in the registry's order: every layer first", () => {
   const reg = readFixture();
   const groups = byLayer(IN.registry, IN.programs);
-  const order = [reg.all, ...reg.layers.map((l) => l.short || l.name), "Tools"];
+  const order = [reg.all, ...reg.layers.map((l) => l.short || l.name)];
   assert.deepEqual(groups.map((g) => g.name), order.filter((n) => groups.some((g) => g.name === n)), "layer order");
   assert.equal(groups[0].name, reg.all);
   assert.deepEqual(groups[0].programs.map((p) => p.id), ["cop", "verdict"]);
-  assert.equal(groups.at(-1).name, "Tools");
   assert.deepEqual(groups.flatMap((g) => g.programs.map((p) => p.id)).sort(), ticNav().programs.map((p) => p.id).sort(),
     "every house-bar program once, and nothing else");
 });
@@ -126,7 +125,7 @@ test("the sheet follows the hub's page rules and makes no claim the records don'
   assert.ok(!/<script>(?!<\/)/.test(PAGE) && !/\sstyle="/.test(PAGE), "no inline script or style under the CSP");
   assert.ok(PAGE.includes('<script src="/status/status.js"></script>'), "the page fills itself with status.js");
   const foot = /<footer[\s\S]*<\/footer>/.exec(PAGE)[0];
-  assert.match(foot, /&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND\/MN/);
+  assert.match(foot, /&copy; 2026 Thomas Brummer · The Intelligence Company</);
   assert.match(foot, /No analytics or tracking\./);
   for (const m of PAGE.matchAll(/<a href="(https:[^"]+)"([^>]*)>/g)) {
     assert.match(m[2], /target="_blank" rel="noopener" aria-describedby="newtab"/, `${m[1]} opens a new tab and says so`);

@@ -9,14 +9,6 @@
     <lastmod>2026-11-23</lastmod>
   </url>
   <url>
-    <loc>https://theintelligence.company/veterans/</loc>
-    <lastmod>2026-11-24</lastmod>
-  </url>
-  <url>
-    <loc>https://theintelligence.company/experimental/</loc>
-    <lastmod>2026-11-24</lastmod>
-  </url>
-  <url>
     <loc>https://theintelligence.company/cases/</loc>
     <lastmod>2026-11-24</lastmod>
   </url>
@@ -55,5 +47,13 @@
   <url>
     <loc>https://theintelligence.company/glossary/</loc>
     <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://theintelligence.company/about/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://theintelligence.company/how-it-works/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

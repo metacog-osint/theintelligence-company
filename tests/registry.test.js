@@ -14,13 +14,13 @@ const OE = oe();
 const BY_ID = Object.fromEntries(REG.programs.map((p) => [p.id, p]));
 
 // Hub ids that the registry spells differently.
-const ALIASES = { deaddrop: "dead-drop" };
+const ALIASES = {};
 const rid = (id) => ALIASES[id] || id;
 // On one side only, on purpose. The drawing's working names for planned programs that have no registry entry yet.
 // When one gets an entry (or leaves the drawing), take it off this list; the last test below says so.
 const HUB_ONLY = { minerals: "planned, working name", fragility: "planned, working name", prolif: "planned, working name" };
-// Registry programs the hub does not show anywhere. None today.
-const REGISTRY_ONLY = {};
+// Registry programs the hub does not list, with why.
+const REGISTRY_ONLY = { "dead-drop": "a toolbox with no feed in COP" };
 
 test("the pinned registry extract names its kit version and the commit it was copied from", () => {
   assert.match(REG.kit_version, /^\d+\.\d+\.\d+$/);
@@ -39,10 +39,9 @@ test("the drawing's layers in oe.js are the registry's layers: same keys, same o
   }
 });
 
-test("the house bar's layer headings in tic-nav.js are the registry's layers, after Every layer and before Tools", () => {
+test("the house bar's layer headings in tic-nav.js are the registry's layers, after Every layer", () => {
   assert.deepEqual(NAV_GROUPS[0], ["all", REG.all], "the first heading is the registry's label for programs on every layer");
-  assert.deepEqual(NAV_GROUPS.at(-1)[0], "tools", "Tools, outside the drawing, comes last");
-  assert.deepEqual(NAV_GROUPS.slice(1, -1), REG.layers.map((l) => [l.key, l.short || l.name]),
+  assert.deepEqual(NAV_GROUPS.slice(1), REG.layers.map((l) => [l.key, l.short || l.name]),
     "tic-nav.js GROUPS keys, order and headings (the short name where there is one) vs the registry's layers");
 });
 

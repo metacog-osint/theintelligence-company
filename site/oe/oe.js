@@ -215,7 +215,7 @@
     seam: { name: "Shared seam", c: "z-seam", layers: ["cyber", "ems"],
       line: "Cyberspace and the spectrum are layers of their own, and each belongs to both sides. Physical signals and networks carry information, and most change crosses over here." },
     phys: { name: "Physical", c: "z-phys", layers: ["cyber", "ems", "space", "air", "land"],
-      line: "Where things are, from the seabed to orbit: terrain, sea lanes, airspace and orbits, plus the physical side of networks and signals." }
+      line: "Where things are, from seabed to orbit: terrain, sea lanes, airspace and orbits, plus the physical side of networks and signals." }
   };
   var DZONES = {
     sys: { name: "Systems perspective", c: "z-info", layers: ["systems"],

@@ -62,7 +62,7 @@ test("the page fills itself from the two records: figures per program, the avail
     assert.deepEqual(f.wake, ["Every 6 h", "1 source"]);
     assert.deepEqual(f.vis, ["Every 12 h", ""]);
     assert.deepEqual(f.blackout, ["", ""], "a program this sample leaves out loses the written figure: nothing stale is shown");
-    assert.equal(Object.keys(f).length, 17);
+    assert.equal(Object.keys(f).length, 16);
     assert.equal(await t.page.textContent("#cap-checks"), "1 of its last 2 runs found every page open, 6 Nov 2026 to 7 Nov 2026.",
       "05:11 UTC on 7 Nov is 6 Nov in Chicago");
     assert.equal(await t.page.textContent("#cap-ontime"), "1 of 3 programs were on time against their own schedules");
@@ -109,7 +109,7 @@ for (const format of ["Letter", "A4"]) {
       }));
       assert.deepEqual(shown, [], "screen-only parts stay off the paper");
       const rows = await t.page.$$eval("[data-cap-program]", (trs) => trs.length);
-      assert.equal(rows, 17, "every program is on the printed sheet");
+      assert.equal(rows, 16, "every program is on the printed sheet");
     } finally { await t.close(); }
   });
 }

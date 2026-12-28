@@ -25,7 +25,7 @@ const MCP_URL = "https://cop.theintelligence.company/mcp";
 const SNAPSHOT_URL = "https://cop.theintelligence.company/data/today.geojson";
 
 // House-bar ids the registry spells differently.
-const ALIASES = { deaddrop: "dead-drop" };
+const ALIASES = {};
 const STAGE = { live: "Live", beta: "Beta", invite: "Invite only" };
 const TOOLS = "Tools";
 
@@ -97,6 +97,16 @@ ${g.programs.map((p) => {
 <title>Capabilities · The Intelligence Company</title>
 <link rel="canonical" href="https://theintelligence.company/capabilities/">
 <meta name="description" content="The suite on one page: each program by layer, what it covers, how often it updates, how many sources it reads, and where a machine reads it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Intelligence Company">
+<meta property="og:title" content="Capabilities · The Intelligence Company">
+<meta property="og:description" content="The suite on one page: each program by layer, what it covers, how often it updates, how many sources it reads, and where a machine reads it.">
+<meta property="og:url" content="https://theintelligence.company/capabilities/">
+<meta property="og:image" content="https://theintelligence.company/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F151E" media="(prefers-color-scheme: dark)">
@@ -113,7 +123,7 @@ ${g.programs.map((p) => {
 <header>
 <div class="util">
   <div class="wrap util-inner">
-    <span>Fargo-Moorhead, ND/MN · Publicly available information only</span>
+    <span>Publicly available information only</span>
     <span class="util-time"><span id="time-settings"></span></span>
   </div>
 </div>
@@ -121,7 +131,7 @@ ${g.programs.map((p) => {
   <div class="mast-inner">
     <a class="brand" href="/">
       <svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" class="mark-dot"/></svg>
-      <span>The Intelligence Company</span>
+      <span>The Intelligence Company <span class="brand-line">Monitoring of world events from public sources</span></span>
     </a>
   </div>
 </div>
@@ -179,7 +189,8 @@ ${standards.map((s) => `      <li><strong>${esc(s.rule)}.</strong> ${esc(s.text)
 
 <footer class="foot">
   <div class="wrap foot-inner">
-    <p>&copy; 2026 Thomas Brummer · The Intelligence Company · Fargo-Moorhead, ND/MN</p>
+    <p>&copy; 2026 Thomas Brummer · The Intelligence Company</p>
+    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>, under the AGPL-3.0 licence</p>
     <p>No analytics or tracking. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
   </div>
 </footer>
