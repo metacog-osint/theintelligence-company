@@ -152,8 +152,9 @@ def main(kit):
                             capture_output=True, check=True).stdout.decode("utf-8")
         title, body = convert(md)
         head = re.sub(r"<title>.*?</title>", f"<title>{name} · The Intelligence Company</title>", top)
-        head = head.replace("/sources/", f"/{folder}/", 1)
-        head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + html.escape(desc), head)
+        head = head.replace("theintelligence.company/sources/", f"theintelligence.company/{folder}/")
+        head = re.sub(r'(<meta (?:name="|property="og:)description" content=")[^"]*', lambda m: m[1] + html.escape(desc), head)
+        head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: f"{m[1]}{name} · The Intelligence Company", head)
         nav = "".join(f'<a href="/{d}/"' + (' aria-current="page"' if d == folder else "") + f">{n}</a>"
                          for d, _, n, _ in PAGES)
         page = (f'{head}<main id="main" class="wrap tagging doc">\n'
