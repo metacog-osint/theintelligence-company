@@ -67,6 +67,8 @@ h1, h2, h3, p, ul, ol, figure { margin: 0; }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
   font: 600 28px/1.15 var(--serif); letter-spacing: -.01em; }
 .brand:hover { color: var(--ink); }
+/* Says what the company does beside its name, on every page. */
+.brand-line { display: block; margin-top: 3px; font: 400 15px/1.35 var(--sans); letter-spacing: 0; color: var(--mut); }
 .mark { flex: none; }
 .mark-dot { fill: var(--ink); }
 nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-weight: 500; font-size: 16px; }
@@ -86,6 +88,7 @@ nav a { text-decoration: none; padding: 10px 0; }
   align-items: start; padding-top: 72px; padding-bottom: 80px; }
 h1 { font: 500 clamp(2.6rem, 5.6vw, 4.75rem)/1.04 var(--serif); letter-spacing: -.02em; margin-bottom: 28px; }
 .lede { font-size: 20px; line-height: 1.55; color: var(--body); max-width: 34em; margin-bottom: 36px; }
+.byline { font-size: 16px; color: var(--body); max-width: 40em; margin: -8px 0 20px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--btn); color: var(--btn-ink);
   text-decoration: none; font-weight: 500; border: 1px solid var(--btn); border-radius: 2px; }
@@ -198,6 +201,10 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
   .about-photo img { width: 140px; height: 140px; }
 }
 .about-text p + p { color: var(--body); }
+/* The About page (/about/) */
+.about-page .about-body { margin-top: 28px; }
+.about-page .about-text p { margin-bottom: 0; }
+.about-page .gloss-row:first-child { border-top: 1px solid var(--ink); }
 .contact { border-top: 1px solid var(--rule); }
 .contact-inner { display: flex; flex-wrap: wrap; gap: 20px 64px; align-items: baseline; justify-content: space-between; padding-top: 72px; padding-bottom: 72px; }
 .contact-mail { font-size: 20px; font-weight: 500; overflow-wrap: anywhere; }
@@ -215,6 +222,7 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 @media (max-width: 560px) {
   .wrap { padding-left: 16px; padding-right: 16px; } /* sides only: blocks that are also .wrap keep their own top and bottom */
   .brand { font-size: 23px; }
+  .brand-line { font-size: 14px; }
   /* Phone header: the utility text and the Time button share one row, and the menu fits on one row. */
   .util-inner { flex-wrap: nowrap; gap: 12px; padding-top: 6px; padding-bottom: 6px; }
   .util { font-size: 12px; }
