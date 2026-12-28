@@ -438,16 +438,19 @@ test("the file watched is yesterday's UTC day in its month's release", () => {
   assert.equal(adsbDayFile(new Date("2027-01-01T16:55:00Z")), DAY("2026-12-31"));
 });
 
-test("looks for a late day run at :25 from 08 to 16 UTC, carrying on from the daily job's hours", () => {
+test("looks for a late day run at :25 from 08 to 16 UTC, and also at 15:00 and 15:35", () => {
   const daily = LOOKS.filter((l) => l.workflow === "daily.yml");
-  assert.equal(daily.length, 1);
-  assert.deepEqual([daily[0].repo, daily[0].ref], ["metacog-osint/noise-floor", "main"]);
-  const hours = (list) => [...Array(24).keys()].filter((h) => due(list, at(25, h)).some((j) => j.workflow === "daily.yml"));
-  assert.deepEqual(hours(JOBS), [4, 5, 6, 7]);
-  assert.deepEqual(hours(LOOKS), [8, 9, 10, 11, 12, 13, 14, 15, 16]);
-  for (let h = 0; h < 24; h++) {
-    for (let m = 0; m < 60; m += 5) if (m !== 25) assert.deepEqual(due(daily, at(m, h)), [], `${h}:${m}`);
-  }
+  assert.ok(daily.every((l) => l.repo === "metacog-osint/noise-floor" && l.ref === "main" && l.file === adsbDayFile));
+  const times = (list) => {
+    const out = [];
+    for (let h = 0; h < 24; h++) {
+      for (let m = 0; m < 60; m += 5) if (due(list, at(m, h)).some((j) => j.workflow === "daily.yml")) out.push(`${h}:${m}`);
+    }
+    return out;
+  };
+  assert.deepEqual(times(JOBS), ["4:25", "5:25", "6:25", "7:25"]);
+  assert.deepEqual(times(daily),
+    ["8:25", "9:25", "10:25", "11:25", "12:25", "13:25", "14:25", "15:0", "15:25", "15:35", "16:25"]);
 });
 
 test("today's radiosonde file: looks at 14:15 and 14:40, a check at 14:55, before pntsa's 15:05 cutoff", () => {

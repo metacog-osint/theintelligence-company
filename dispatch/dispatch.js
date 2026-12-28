@@ -163,6 +163,9 @@ export function sondeDayFile(when) {
 export const LOOKS = [
   { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25],
     hours: [8, 9, 10, 11, 12, 13, 14, 15, 16], file: adsbDayFile },
+  // Two more looks before the PNT/SATCOM-SA daily's 16:00 release, so that 14:00 to 16:00 has one about every half
+  // hour: 14:25, 15:00, 15:25 and 15:35.
+  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [0, 35], hours: [15], file: adsbDayFile },
   // Today's radiosonde file before pntsa's 15:05 cutoff (ideas#1164). 14:15 leaves the 12Z flights (launched about
   // 11:30) time to land: a flight heard in the last 20 minutes is left out as still in the air. A run takes 2 to 18
   // minutes, so 14:40 is the second try that still lands before the cutoff. 13 and 14 UTC have no free job slot.
