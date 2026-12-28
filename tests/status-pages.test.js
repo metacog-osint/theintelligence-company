@@ -85,8 +85,8 @@ test("Sources fills each program's block from its own licence statement, and lea
     const vis = await t.page.$$eval('[data-src-program="vis"] .src-dl > *', (n) => n.map((x) => x.textContent));
     assert.deepEqual(vis, ["Updates", "Every 12 h"], "a program that gave no statement in this sample gets no empty rows");
     assert.equal(await t.page.$$eval('[data-src-program="cop"] .src-dl', (n) => n.length), 0, "a program COP does not read keeps its link alone");
-    assert.equal(await t.page.$$eval("section.src", (n) => n.length), 17);
-    assert.equal(await t.page.$$eval("section.src > p > a", (n) => n.length), 17, "every program keeps its own Sources link");
+    assert.equal(await t.page.$$eval("section.src", (n) => n.length), 16);
+    assert.equal(await t.page.$$eval("section.src > p > a", (n) => n.length), 16, "every program keeps its own Sources link");
     assert.match(await t.page.textContent("#src-asof"), /^As COP read each program's feed, .*C[SD]T\.$/);
     assert.deepEqual(t.errors, []);
     assert.deepEqual(t.strays, []);

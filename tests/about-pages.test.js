@@ -59,7 +59,7 @@ test("About and How the programs work are in the sitemap, linked from the home p
 
 test("About names one person, no employer or unit, and keeps the house wording", () => {
   const html = page("about");
-  assert.ok(!/\b25-year\b|employer|squadron|\bwing\b|Moorhead,\s+Minnesota/i.test(html));
+  assert.ok(!/\b25-year\b|employer|squadron|\bwing\b/i.test(html));
   const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
   assert.equal(ld.mainEntity.name, "Thomas Brummer");
 });

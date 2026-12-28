@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { ROOT, SITE, read, ticNav, oe, feedUrls, veteransOrigins, productList, links, houseDate } from "./lib/source.js";
 
 const INDEX = read("site/index.html");
@@ -399,12 +400,11 @@ test("the home page is public and canonical on the apex domain; the 404 page is 
 
 // ---------------------------------------------------------------- wording
 
-test("wording the notes rule out stays out (GNSS, Moorhead, Minnesota, 25-year)", () => {
+test("wording the notes rule out stays out (GNSS, 25-year)", () => {
   const files = { ...HTML_PAGES, ...SCRIPTS, "site.webmanifest": read("site/site.webmanifest") };
   for (const [file, src] of Object.entries(files)) {
     assert.ok(!/\bGNSS\b/.test(src), `${file}: say GPS, not GNSS`);
     assert.ok(!/contested radio spectrum/i.test(src), `${file}: "the contested radio spectrum"`);
-    assert.ok(!/Moorhead,\s+Minnesota/i.test(src), `${file}: no home location`);
     assert.ok(!/\b25-year\b/i.test(src), `${file}: "25-year" before a noun reads as an age`);
   }
 });
@@ -448,10 +448,28 @@ test("the hub offers no paid work: no Work with us section, nav item or button (
   }
 });
 
-test("no hub page, preview or manifest gives a home location (28 Dec 2026)", () => {
-  const files = ["index.html", "404.html", "site.webmanifest", ...readdirSync(SITE, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(path.join(SITE, d.name, "index.html"))).map((d) => `${d.name}/index.html`)];
-  for (const f of files) assert.ok(!/Fargo|Moorhead|Red River|North Dakota|addressLocality/i.test(read(`site/${f}`)), f);
+// The suite's own pages name no place for the company. The words are held as hashes, so this file does not list them.
+const PLACE_HASHES = new Set(["426360c45191c86f201756e3", "eda6b2b3a5ba5a37ddbe52d2", "e7d64cf7a05fa9e972bd2eca", "02f060799c641548909eb90e", "f32ef63218d5ab218276b2c8", "244733cd00c81dfd7d14f0b2"]);
+function namesPlace(text) {
+  const words = (text.toLowerCase().match(/[a-z0-9]+/g) || []);
+  return words.some((w, i) => [w, `${w} ${words[i + 1]}`].some((t) =>
+    PLACE_HASHES.has(createHash("sha256").update("hub-place-v1:" + t).digest("hex").slice(0, 24))));
+}
+const HUB_FILES = ["index.html", "404.html", "site.webmanifest", ...readdirSync(SITE, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(path.join(SITE, d.name, "index.html"))).map((d) => `${d.name}/index.html`)];
+
+test("no hub page, link preview or manifest names a place for the company", () => {
+  assert.ok(namesPlace('"addressLocality": "X"'), "the check finds a listed word");
+  for (const f of HUB_FILES) assert.ok(!namesPlace(read(`site/${f}`)), f);
+});
+
+test("the hub links only the suite: programs COP reads, COP itself and Verdict; other pages are unlisted", () => {
+  const unlisted = ["veterans/index.html", "experimental/index.html"];
+  for (const f of HUB_FILES.filter((x) => !unlisted.includes(x))) {
+    assert.doesNotMatch(read(`site/${f}`), /href="[^"]*(?:\/veterans\/|\/experimental\/|(?:deaddrop|propertycast|activation|listeningpost)\.)/, f);
+  }
+  for (const f of [...unlisted, "veterans/veterans-day/index.html"]) assert.match(read(`site/${f}`), /<meta name="robots" content="noindex">/, f);
+  assert.doesNotMatch(read("site/sitemap.xml"), /\/veterans\/|\/experimental\//);
 });
 
 test("each Latest item keeps its bold topic and a body for the feed to fill", () => {

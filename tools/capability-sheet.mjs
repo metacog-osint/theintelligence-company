@@ -25,7 +25,7 @@ const MCP_URL = "https://cop.theintelligence.company/mcp";
 const SNAPSHOT_URL = "https://cop.theintelligence.company/data/today.geojson";
 
 // House-bar ids the registry spells differently.
-const ALIASES = { deaddrop: "dead-drop" };
+const ALIASES = {};
 const STAGE = { live: "Live", beta: "Beta", invite: "Invite only" };
 const TOOLS = "Tools";
 
@@ -105,7 +105,7 @@ ${g.programs.map((p) => {
 <meta property="og:image" content="https://theintelligence.company/img/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from the seabed to orbit.">
+<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
