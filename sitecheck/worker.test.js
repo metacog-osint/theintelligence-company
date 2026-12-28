@@ -98,8 +98,14 @@ function memoryKV(store = {}) {
   };
 }
 
+// Every site's feeds in order: an index built at the run's start and an Atom feed with one entry.
+const ATOM = '<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n<id>tag:x</id><title>X</title>'
+  + "<updated>2026-11-26T17:00:00Z</updated>\n<entry><id>e</id></entry>\n</feed>\n";
+const INDEX = JSON.stringify({ format: "tic-feeds/1", generated_at: "2026-11-26T17:00:00Z", feeds: [{ path: "feeds/feed.xml" }, { path: "feeds/feed.json" }] });
+const goodFeeds = async (url) => new Response(new URL(url).pathname.endsWith("index.json") ? INDEX : ATOM);
+
 // One scheduled run, start to finish, on the mock clock.
-async function runOnce(how, kv = memoryKV()) {
+async function runOnce(how, kv = memoryKV(), getFeed = goodFeeds) {
   const clock = mockClock();
   const browser = scriptedBrowser(clock, how);
   const pings = [];
@@ -109,6 +115,7 @@ async function runOnce(how, kv = memoryKV()) {
     launch: async () => browser,
     clock,
     fetcher: async (url, init) => { pings.push({ url, body: init.body }); },
+    getFeed,
     log: (line) => logs.push(line),
   }));
   return { run, kv, pings, logs, browser, elapsed: clock.now() - clock.start };
@@ -213,6 +220,28 @@ test("a stale map selector on three runs in a row sends /fail too, and its warni
   }
   assert.equal(last.pings[0].url, "https://hc.example/p/fail");
   assert.match(last.pings[0].body, /launch https:\/\/launch\.theintelligence\.company\/: not clean on 3 runs in a row \(newest first: warning, warning, warning\); this run: check may be out of date/);
+});
+
+test("each site's feeds are read once a try, and a broken feed warns, then sends /fail on the third run in a row", async () => {
+  const read = [];
+  const { run, pings } = await runOnce(() => "ok", memoryKV(), async (url) => (read.push(url), goodFeeds(url)));
+  const withFeeds = SITES.filter((s) => s.feeds);
+  assert.equal(read.length, new Set(read).size, "no file twice");
+  assert.ok(read.includes("https://vigil.theintelligence.company/api/feed?format=atom"));
+  assert.ok(read.includes("https://orbit.theintelligence.company/feeds/feed.xml"));
+  assert.deepEqual(run.results.filter((r) => r.feeds && r.feeds.ok).map((r) => r.id), withFeeds.map((s) => s.id));
+  assert.equal(run.results.find((r) => r.id === "hub").feeds, null);
+  assert.equal(pings[0].url, "https://hc.example/p");
+
+  const kv = memoryKV();
+  const orbitDown = async (url) => (url.startsWith("https://orbit.") ? new Response("no", { status: 404 }) : goodFeeds(url));
+  for (let i = 1; i <= 3; i++) {
+    const { run: r, pings: p } = await runOnce(() => "ok", kv, orbitDown);
+    assert.deepEqual(r.failed, []);
+    assert.deepEqual(r.warnings, ["orbit"]);
+    assert.match(p[0].body, /feed: \/feeds\/index\.json answered HTTP 404/);
+    assert.equal(p[0].url, i < 3 ? "https://hc.example/p" : "https://hc.example/p/fail");
+  }
 });
 
 test("checkAll: a failed site is opened once more at least 20 s after its first try, and only the second result counts", async () => {
