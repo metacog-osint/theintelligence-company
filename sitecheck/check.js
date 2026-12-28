@@ -2,7 +2,7 @@
 // it. worker.js drives the browser and hands each page's raw readings to judge().
 
 // How long a page may take to answer and fire its load event, and how long its expected element may take after
-// that. Measured 17 Nov 2026 in headless Edge from Fargo-Moorhead: every site loaded in under 4 s.
+// that. Measured 17 Nov 2026 in headless Edge: every site loaded in under 4 s.
 export const LOAD_TIMEOUT_MS = 30_000;
 export const EXPECT_TIMEOUT_MS = 15_000;
 // A page with no expected element gets this long after load for its scripts to mount the house bar.
