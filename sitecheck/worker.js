@@ -2,7 +2,7 @@
 // Run, included in Workers Paid since 17 Nov 2026) and checks what a visitor would see: the page answers, its
 // scripts run (the house bar mounts), no uncaught script error, and, where a site has one, its map draws.
 //
-// The latest run is public JSON at the Worker's address (/; /history for the last runs), and a Healthchecks.io
+// The suite's latest run is public JSON at the Worker's address (/; /history for the last runs), and a Healthchecks.io
 // check (secret HC_PING_URL) gets a ping each run, or /fail, which emails the check's owner, when a site failed or
 // has not passed cleanly on several runs in a row (check.js STREAK_RUNS). COP's watchdog checks that feeds are fresh;
 // this checks that the pages work.
@@ -10,7 +10,7 @@ import puppeteer from "@cloudflare/puppeteer";
 import { SITES } from "./sites.js";
 import { probe, declared } from "./probe.js";
 import {
-  judge, summarize, brief, report, logLine, clip, checkAll, within, declaredSelector,
+  judge, summarize, brief, publicRecord, report, logLine, clip, checkAll, within, declaredSelector,
   REAL_CLOCK, LOAD_TIMEOUT_MS, EXPECT_TIMEOUT_MS, SETTLE_MS, HISTORY_RUNS, MIN_MAP_PX,
 } from "./check.js";
 
@@ -97,6 +97,8 @@ export async function readResult(env, key, now = Date.now()) {
   return body;
 }
 
+const OTHER_IDS = SITES.filter((s) => s.group === "other").map((s) => s.id);
+
 export default {
   // Awaited, not waitUntil. Cloudflare ends a scheduled run at 15 minutes of wall time. A run takes about a minute
   // (58 s on 26 Nov 2026), and checkAll opens no page after minute 12 and cuts a try off at 60 s, so even a run in
@@ -113,6 +115,6 @@ export default {
     if (!key) return new Response("Not found", { status: 404 });
     const body = await readResult(env, key);
     if (!body) return new Response(JSON.stringify({ contract: "tic-sitecheck/1", note: "no run yet" }), { status: 503, headers: HEADERS });
-    return new Response(body, { headers: HEADERS });
+    return new Response(JSON.stringify(publicRecord(key, JSON.parse(body), OTHER_IDS)), { headers: HEADERS });
   },
 };

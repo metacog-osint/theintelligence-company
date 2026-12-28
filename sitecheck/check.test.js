@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SITES } from "./sites.js";
-import { judge, summarize, brief, logLine, report, clip, MIN_MAP_PX, STREAK_RUNS, DECLARED_MAX } from "./check.js";
+import { judge, summarize, brief, publicRecord, logLine, report, clip, MIN_MAP_PX, STREAK_RUNS, DECLARED_MAX } from "./check.js";
 import { probe, declared } from "./probe.js";
 
 const good = { status: 200, ms: 4000, console_errors: [], page_errors: [], failed_requests: [],
@@ -29,11 +29,28 @@ test("other work on the domain is checked but listed apart from the programs (24
   assert.deepEqual(SITES.filter((s) => s.group === "other").map((s) => s.id), ["deaddrop", "propertycast", "activation", "listeningpost"]);
   const other = { id: "o", url: "https://o.theintelligence.company/", group: "other" };
   const run = summarize([judge(site, good), judge(other, { ...good, status: 500 })], new Date(0), new Date(1000));
-  assert.equal(run.contract, "tic-sitecheck/1.2");
+  assert.equal(run.contract, "tic-sitecheck/1.3");
   assert.deepEqual(run.results.map((r) => r.id), ["a"], "results holds the programs only");
   assert.deepEqual(run.other_work.map((r) => r.id), ["o"]);
   assert.equal(run.sites, 2);
   assert.deepEqual(run.failed, ["o"], "a failed other page still fails the run");
+});
+
+test("the served record covers the suite only: no id, address or count of another page, in the run or the history", () => {
+  const other = { id: "o", url: "https://o.theintelligence.company/", group: "other" };
+  const p = { ...site, id: "p", url: "https://p.theintelligence.company/" };
+  const run = summarize([judge(site, good), judge(p, { ...good, status: 500 }), judge(other, { ...good, status: 500 })], new Date(0), new Date(1000));
+  const latest = publicRecord("latest", run, ["o"]);
+  assert.deepEqual([latest.sites, latest.ok, latest.failed], [2, 1, ["p"]]);
+  assert.deepEqual(latest.results.map((r) => r.id), ["a", "p"]);
+  const moved = publicRecord("latest", run, ["o", "p"]);
+  assert.deepEqual([moved.sites, moved.ok, moved.failed], [1, 1, []], "a page that left the suite after the run is not counted");
+  const old = { finished_at: "2026-12-27T17:12:00Z", ok: 2, sites: 3, failed: ["p"], retried: ["o"], warnings: ["a", "o"], repeated: ["o"] };
+  const rows = publicRecord("history", [brief(run), old], ["o"]);
+  assert.deepEqual(rows.map((r) => [r.ok, r.sites, r.failed]), [[1, 2, ["p"]], [1, 2, ["p"]]]);
+  assert.deepEqual([rows[1].retried, rows[1].warnings, rows[1].repeated], [[], ["a"], []]);
+  assert.doesNotMatch(JSON.stringify([latest, rows]), /"o"|\/\/o\.|other/);
+  assert.ok(run.other_work.length && run.failed.includes("o"), "the stored run still has it");
 });
 
 test("Healthchecks hears about a failed other page too", async () => {
@@ -90,7 +107,7 @@ test("a page that never loaded reports only that, not a missing house bar", () =
 
 test("the run record names the failed sites", () => {
   const run = summarize([judge(site, good), judge(mapSite, { ...good, status: 500 })], new Date(0), new Date(1000));
-  assert.equal(run.contract, "tic-sitecheck/1.2");
+  assert.equal(run.contract, "tic-sitecheck/1.3");
   assert.equal(run.ok, 1);
   assert.deepEqual(run.failed, ["a"]);
   assert.equal(run.finished_at, "1970-01-01T00:00:01.000Z");
