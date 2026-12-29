@@ -10,7 +10,8 @@
 //
 // To add a workflow: give it a `workflow_dispatch:` trigger, add a line to JOBS, add its repo to the token's
 // repository access, and push. Minutes are UTC and must be multiples of 5, the clock's step. `hours` is optional:
-// without it a job runs every hour; with it, only in those UTC hours.
+// without it a job runs every hour; with it, only in those UTC hours. Each job has its slots to itself. When no slot is
+// free, a short job may name the one job it starts beside in `beside`; a test checks that it meets no other.
 //
 // LOOKS and CHECKS, below JOBS, are for output that can be late at its source: a look starts a workflow only while the
 // day's file isn't published yet, and a check reports to Healthchecks when the file is still missing.
@@ -21,6 +22,11 @@ export const JOBS = [
   // Every 30 minutes, five minutes apart so the two don't start together.
   { repo: "metacog-osint/elements", workflow: "update.yml", ref: "main", minutes: [5, 35] },
   { repo: "metacog-osint/cordon", workflow: "update.yml", ref: "main", minutes: [10, 40] },
+  // FieldCast every hour (29 Dec 2026): its page marks a reading older than 90 minutes as stale, and its own cron (:23)
+  // fired only every 3 to 11 hours. 13 UTC hours have no free slot, so it starts beside Elements' :05 run. A build takes
+  // one to three minutes and reads two CelesTrak index pages and one NOAA file. In build.yml a start
+  // that meets a running one waits its turn. Public repo, so its minutes are free. Its own cron is the fallback.
+  { repo: "metacog-osint/fieldcast", workflow: "build.yml", ref: "main", minutes: [5], beside: "metacog-osint/elements" },
   // COP every two hours. Its own "every two hours" cron fired only every 7 to 14 hours (5-6 Nov 2026). COP's repo is
   // private, so each run spends Actions minutes: 12 runs a day is about 600 of the free 2,000 a month.
   { repo: "metacog-osint/cop", workflow: "build.yml", ref: "main", minutes: [20], hours: EVEN_HOURS },

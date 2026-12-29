@@ -89,9 +89,9 @@ test("Orbit's retired launch ledger is no longer started", () => {
   assert.deepEqual(JOBS.filter((j) => j.repo === "metacog-osint/orbit" && j.workflow === "ledger.yml"), []);
 });
 
-test("no two jobs ever start in the same 5-minute slot", () => {
+test("no two jobs ever start in the same 5-minute slot, unless one names the other in `beside`", () => {
   const seen = new Set();
-  for (const j of JOBS) {
+  for (const j of JOBS.filter((j) => !j.beside)) {
     for (const h of j.hours || [...Array(24).keys()]) {
       for (const m of j.minutes) {
         const slot = `${h}:${m}`;
@@ -102,8 +102,26 @@ test("no two jobs ever start in the same 5-minute slot", () => {
   }
 });
 
+test("a job with `beside` only ever meets the job it names", () => {
+  for (const j of JOBS.filter((j) => j.beside)) {
+    for (const h of j.hours || [...Array(24).keys()]) {
+      for (const m of j.minutes) {
+        const others = due(JOBS, at(m, h)).filter((o) => o !== j).map((o) => o.repo);
+        assert.deepEqual(others, [j.beside], `${j.repo} at ${h}:${m}`);
+      }
+    }
+  }
+});
+
+test("FieldCast starts once every UTC hour, beside Elements", () => {
+  const fc = JOBS.filter((j) => j.repo === "metacog-osint/fieldcast");
+  assert.deepEqual(fc.map((j) => [j.workflow, j.ref, j.minutes, j.hours, j.beside]),
+    [["build.yml", "main", [5], undefined, "metacog-osint/elements"]]);
+});
+
 test("due picks only the jobs for this minute", () => {
-  assert.deepEqual(due(JOBS, at(5)).map((j) => j.repo), ["metacog-osint/elements"]);
+  assert.deepEqual(due(JOBS, at(5)).map((j) => j.repo), ["metacog-osint/elements", "metacog-osint/fieldcast"]);
+  assert.deepEqual(due(JOBS, at(35)).map((j) => j.repo), ["metacog-osint/elements"]);
   assert.deepEqual(due(JOBS, at(40)).map((j) => j.repo), ["metacog-osint/cordon"]);
   assert.deepEqual(due(JOBS, at(0)), []);
   assert.deepEqual(due(JOBS, at(0, 21)), []);
@@ -131,7 +149,7 @@ test("due respects a job's hours", () => {
   assert.deepEqual(due(JOBS, at(20, 3)).map((j) => j.workflow), ["sea.yml"]);
   assert.deepEqual(due(JOBS, at(20, 23)), []);
   // A job without hours still runs every hour.
-  assert.deepEqual(due(JOBS, at(5, 23)).map((j) => j.repo), ["metacog-osint/elements"]);
+  assert.deepEqual(due(JOBS, at(5, 23)).map((j) => j.repo), ["metacog-osint/elements", "metacog-osint/fieldcast"]);
 });
 
 test("COP is dispatched to its build workflow on main", async () => {
