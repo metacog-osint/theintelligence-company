@@ -82,7 +82,7 @@ test("Orbit runs every six hours, at :55 past 00, 06, 12 and 18 UTC", () => {
   assert.deepEqual(ob.minutes, [55]);
   assert.deepEqual(ob.hours, [0, 6, 12, 18]);
   assert.deepEqual(due(JOBS, at(55, 6)).map((j) => j.repo), ["metacog-osint/orbit"]);
-  assert.deepEqual(due(JOBS, at(55, 7)).map((j) => j.repo), []);
+  assert.ok(!due(JOBS, at(55, 7)).some((j) => j.repo === "metacog-osint/orbit"));
 });
 
 test("Orbit's retired launch ledger is no longer started", () => {
@@ -266,7 +266,7 @@ test("Wake runs every six hours, at :55 past 04, 10, 16 and 22 UTC, an hour afte
   assert.deepEqual(w.hours, [4, 10, 16, 22]);
   assert.deepEqual(due(JOBS, at(55, 4)).map((j) => j.repo), ["metacog-osint/wake"]);
   assert.deepEqual(due(JOBS, at(55, 22)).map((j) => j.repo), ["metacog-osint/wake"]);
-  assert.deepEqual(due(JOBS, at(55, 3)).map((j) => j.repo), []);
+  assert.ok(!due(JOBS, at(55, 3)).some((j) => j.repo === "metacog-osint/wake"));
   assert.ok(!due(JOBS, at(55, 5)).some((j) => j.repo === "metacog-osint/wake"));
   // Headwind's table is read an hour after Headwind starts.
   const hw = JOBS.find((j) => j.repo === "metacog-osint/headwind");
@@ -409,6 +409,18 @@ test("Noisefloor's Sea capture starts once in every UTC hour", () => {
     assert.equal(starts.length, 1, `hour ${h}: ${starts}`);
     assert.equal(due(JOBS, at(starts[0], h)).length, 1, `hour ${h} shares its slot`);
   }
+});
+
+test("Noisefloor's nowcast starts every four hours at :55, in a slot nothing else has, and within its key's daily limit", () => {
+  const nc = JOBS.filter((j) => j.workflow === "nowcast.yml");
+  assert.equal(nc.length, 1);
+  assert.equal(nc[0].repo, "metacog-osint/noise-floor");
+  assert.deepEqual(nc[0].minutes, [55]);
+  assert.deepEqual(nc[0].hours, [3, 7, 11, 15, 19, 23]);
+  for (const h of nc[0].hours) {
+    assert.equal(due([...JOBS, ...LOOKS, ...CHECKS], at(55, h)).length, 1, `${h}:55 is shared`);
+  }
+  assert.ok(nc[0].hours.length * 61 <= 500, "more requests than the key allows in a day");
 });
 
 // Looks and checks for a late adsb.lol day.
