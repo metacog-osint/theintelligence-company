@@ -141,6 +141,11 @@ export const JOBS = [
   // day's spoofing clusters are usually out; today's file is a look, below. Its gate ends a start with nothing to make
   // in seconds. Public repo, so its minutes are free. Its own crons are the fallback.
   { repo: "metacog-osint/noise-floor", workflow: "sonde.yml", ref: "main", minutes: [20], hours: [11] },
+  // Noisefloor's provisional same-day reading (nowcast.yml, 29 Dec 2026): every four hours. No slot is free at 04, 08, 12
+  // or 16 UTC, so it starts at :55 of the hour before, and the workflow waits for the hour before it reads. A run makes
+  // about 61 requests to adsb.lol's API and the key allows 500 a day, so more than eight runs a day would be cut off.
+  // Public repo, so its minutes are free. The workflow has no cron of its own.
+  { repo: "metacog-osint/noise-floor", workflow: "nowcast.yml", ref: "main", minutes: [55], hours: [3, 7, 11, 15, 19, 23] },
 ];
 
 // The file that marks yesterday's (UTC) adsb.lol day as published: daily.yml uploads <day>.map.json to the month's
