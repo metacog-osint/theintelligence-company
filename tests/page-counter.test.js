@@ -24,6 +24,8 @@ test("every page carries one counter, except a page that says it has none", () =
     assert.equal(tags.length, 1, page);
     assert.ok(tags[0].startsWith(`<script type="module" src="${COUNTER}" `), page);
     assert.match(JSON.parse(/data-cf-beacon='([^']+)'/.exec(tags[0])[1]).token, /^[0-9a-f]{32}$/, page);
+    // with "spa" on, each move to another #section of a page would count as another page view
+    assert.match(tags[0], /"spa": false\}/, page);
     assert.match(html, /<\/script>\s*<\/body>\s*<\/html>\s*$/, `${page}: the counter comes last`);
   }
 });
