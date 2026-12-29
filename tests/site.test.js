@@ -161,7 +161,7 @@ test('every "Updated … ago" that site.js sets has a row in the product list, a
 
 // ---------------------------------------------------------------- CSP: no inline code or styles
 
-test("pages have no inline scripts, styles or event handlers (the CSP allows only 'self')", () => {
+test("pages have no inline scripts, styles or event handlers (the CSP allows only 'self' and the page view counter)", () => {
   for (const [page, html] of Object.entries(HTML_PAGES)) {
     for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
       const attrs = m[1];
@@ -200,6 +200,7 @@ test("firebase.json's CSP stays strict, and connect-src lists exactly the origin
   }
   const listed = /connect-src ([^;]+)/.exec(csp)[1].split(/\s+/).filter((s) => s !== "'self'").sort();
   const fetched = new Set(Object.values(feedUrls()).map((u) => new URL(u).origin));
+  fetched.add("https://cloudflareinsights.com");   // where the page view counter reports (page-counter.test.js)
   for (const m of OE_JS.matchAll(/fetch\("(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
   for (const o of veteransOrigins()) fetched.add(o);
   for (const m of STATUS_JS.matchAll(/var [A-Z_]+ = "(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
@@ -264,7 +265,7 @@ test("the Status and Sources pages are linked from the footer, listed in the sit
     assert.ok(!/<script>(?!<\/)/.test(html) && !/\sstyle="/.test(html), `${dir}: no inline script or style under the CSP`);
     assert.ok(html.includes('<script src="/status/status.js"></script>'), `${dir}: loads status.js`);
     assert.match(footerOf(html), /&copy; 2026 Thomas Brummer · The Intelligence Company · Updated/, `${dir}: footer`);
-    assert.match(footerOf(html), /No analytics or tracking\./, `${dir}: the privacy line`);
+    assert.match(footerOf(html), /Page views are counted with Cloudflare Web Analytics, which sets no cookies\./, `${dir}: the privacy line`);
     for (const l of links(html).filter((l) => /^https:/.test(l.attrs.href))) {
       assert.equal(l.attrs.target, "_blank", `${dir}: ${l.attrs.href} opens a new tab`);
       assert.equal(l.attrs["aria-describedby"], "newtab", `${dir}: ${l.attrs.href} says so`);

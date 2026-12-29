@@ -23,6 +23,9 @@ PAGES = [  # folder, kit file, short name, description
      "Where each requirement of the OWASP OSINT Verification Standard is met, and where it is not."),
 ]
 BY_FILE = {f: d for d, f, _, _ in PAGES}
+# The page view counter (Cloudflare Web Analytics), last on every page
+COUNTER = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+           """data-cf-beacon='{"token": "b57ed2949a6842e5a45837b0b6f8aef2"}'></script>""")
 NEWTAB = ' target="_blank" rel="noopener" aria-describedby="newtab"'
 
 
@@ -165,7 +168,7 @@ def main(kit):
                 f'  <p class="doc-src">This page is built from <a href="{KIT_URL}docs/{source}"{NEWTAB}>'
                 f"docs/{source}</a> in the public doctrine kit, commit <code>{commit}</code>.</p>\n"
                 f"</main>\n\n{foot}"
-                "</body>\n</html>\n")
+                f"{COUNTER}\n</body>\n</html>\n")
         (SITE / folder).mkdir(exist_ok=True)
         (SITE / folder / "index.html").write_text(page, encoding="utf-8", newline="\n")
         print(folder, len(page))
