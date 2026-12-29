@@ -25,7 +25,7 @@ PAGES = [  # folder, kit file, short name, description
 BY_FILE = {f: d for d, f, _, _ in PAGES}
 # The page view counter (Cloudflare Web Analytics), last on every page
 COUNTER = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
-           """data-cf-beacon='{"token": "b57ed2949a6842e5a45837b0b6f8aef2"}'></script>""")
+           """data-cf-beacon='{"token": "b57ed2949a6842e5a45837b0b6f8aef2", "spa": false}'></script>""")
 NEWTAB = ' target="_blank" rel="noopener" aria-describedby="newtab"'
 
 
