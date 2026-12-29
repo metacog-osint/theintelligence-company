@@ -56,13 +56,11 @@ test("COP's watchdog runs every three hours at :00, apart from COP's build", () 
   assert.deepEqual(due(JOBS, at(20, 4)).map((j) => j.workflow), ["build.yml"]);
 });
 
-test("Vis runs twice a day, at 09:45 and 21:45 UTC", () => {
-  const vis = JOBS.find((j) => j.repo === "metacog-osint/vis");
-  assert.equal(vis.workflow, "build.yml");
-  assert.deepEqual(vis.minutes, [45]);
-  assert.deepEqual(vis.hours, [9, 21]);
-  assert.deepEqual(due(JOBS, at(45, 9)).map((j) => j.repo), ["metacog-osint/vis"]);
-  assert.ok(!due(JOBS, at(45, 10)).some((j) => j.repo === "metacog-osint/vis"));
+test("Vis runs twice a day, at 10:50 and 23:00 UTC", () => {
+  const vis = JOBS.filter((j) => j.repo === "metacog-osint/vis" && j.workflow === "build.yml");
+  assert.deepEqual(vis.map((j) => [j.hours, j.minutes]), [[[10], [50]], [[23], [0]]]);
+  assert.deepEqual(due(JOBS, at(50, 10)).map((j) => j.repo), ["metacog-osint/vis"]);
+  assert.deepEqual(due(JOBS, at(0, 23)).map((j) => j.repo), ["metacog-osint/vis"]);
 });
 
 test("Headwind runs every six hours, at :50 past 03, 09, 15 and 21 UTC", () => {
@@ -209,12 +207,12 @@ test("Launch starts once every UTC hour, at :45, or :55 in Blackout's hours", ()
   assert.ok(la.every((j) => j.workflow === "update.yml" && j.ref === "main"));
 });
 
-test("Noisefloor's COSMIC-2 day job runs at :50 from 04 to 13 UTC, except Headwind's 09:50", () => {
+test("Noisefloor's COSMIC-2 day job runs at :50 from 04 to 13 UTC, except 09:50 and 10:50", () => {
   const nf = JOBS.find((j) => j.repo === "metacog-osint/noise-floor");
   assert.equal(nf.workflow, "cosmic2.yml");
   assert.equal(nf.ref, "main");
   assert.deepEqual(nf.minutes, [50]);
-  assert.deepEqual(nf.hours, [4, 5, 6, 7, 8, 10, 11, 12, 13]);
+  assert.deepEqual(nf.hours, [4, 5, 6, 7, 8, 11, 12, 13]);
   assert.deepEqual(due(JOBS, at(50, 4)).map((j) => j.repo), ["metacog-osint/noise-floor"]);
   assert.deepEqual(due(JOBS, at(50, 9)).map((j) => j.repo), ["metacog-osint/headwind"]);
   assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["sea.yml"]);
