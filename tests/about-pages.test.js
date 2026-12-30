@@ -44,7 +44,7 @@ test("About and How the programs work are in the sitemap, linked from the home p
     assert.ok(read("site/sitemap.xml").includes(`<loc>https://theintelligence.company/${name}/</loc>`), name);
     assert.ok(home.includes(`href="/${name}/"`), `the home page links /${name}/`);
     assert.ok(!/ style="|<style|<script>(?!<\/)/.test(html), `${name}: the CSP allows no inline code`);
-    assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]), ["/shared/tic-time.js", "/shared/tic-nav.js"], `${name}: loads only the shared scripts`);
+    assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]), ["/shared/tic-time.js", "/time.js", "/shared/tic-nav.js"], `${name}: loads only the shared scripts and the time settings mount`);
     for (const l of links(html).filter((x) => /^https:/.test(x.attrs.href))) {
       assert.equal(l.attrs.target, "_blank", `${name}: ${l.attrs.href}`);
       assert.equal(l.attrs["aria-describedby"], "newtab", `${name}: ${l.attrs.href}`);

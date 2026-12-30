@@ -148,6 +148,10 @@ def main(kit):
     template = (SITE / "sources" / "index.html").read_text(encoding="utf-8")
     top = template[:template.index("<main ")]
     foot = template[template.index('<footer class="foot">'):template.index('<script src="/status/')]
+    # The sources page mounts the time settings in its own script, which these pages don't load.
+    tag = '<script src="/shared/tic-time.js"></script>\n'
+    assert tag in foot
+    foot = foot.replace(tag, tag + '<script src="/time.js"></script>\n')
     commit = subprocess.run(["git", "-C", kit, "log", "-1", "--format=%h", "origin/main"],
                             capture_output=True, text=True, check=True).stdout.strip()
     for folder, source, name, desc in PAGES:
