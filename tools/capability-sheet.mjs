@@ -190,8 +190,8 @@ ${standards.map((s) => `      <li><strong>${esc(s.rule)}.</strong> ${esc(s.text)
 <footer class="foot">
   <div class="wrap foot-inner">
     <p>&copy; 2026 Thomas Brummer · The Intelligence Company</p>
-    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>, under the AGPL-3.0 licence</p>
-    <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>. Most of it is under the AGPL-3.0 licence.</p>
+    <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies. If you change the time settings or minimize the top bar, your browser keeps that choice for up to a year in a cookie that the company's other sites also read.</p>
   </div>
 </footer>
 <p id="newtab" hidden>Opens in a new tab</p>

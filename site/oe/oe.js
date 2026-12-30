@@ -423,7 +423,7 @@
       '<h3 class="c-' + k + '">' + esc(l.name) + "</h3><p>" + esc(l.sub) + "</p>" +
       (homes.length ? '<div class="oe-sec"><p class="oe-k">Programs based here</p><div class="oe-plist">' + homes.map(progChip).join("") + "</div></div>" : "") +
       (reaches.length ? '<div class="oe-sec"><p class="oe-k">Programs that also reach here</p><div class="oe-plist">' + reaches.map(progChip).join("") + "</div></div>" : "") +
-      '<div class="oe-sec"><p class="oe-k">What we collect</p>' + feedList(l) + "</div>" +
+      '<div class="oe-sec"><p class="oe-k">What the programs collect</p>' + feedList(l) + "</div>" +
       (l.who ? '<p class="oe-who">' + esc(l.who) + "</p>" : "");
   }
   function programHTML(id) {
