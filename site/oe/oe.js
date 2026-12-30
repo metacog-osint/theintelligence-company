@@ -49,7 +49,7 @@
       sub: "Navigation, communication and radar signals that run through every physical layer and carry the information above.",
       feeds: [["Aircraft navigation integrity (ADS-B)", "now", "Noisefloor"], ["Spoofed aircraft and ship positions", "now", "Noisefloor"],
         ["Interference seen by satellites (CYGNSS, NISAR)", "now", "Noisefloor"], ["GPS reference stations", "now", "Noisefloor"],
-        ["Declared tests and interference notices", "now", "Noisefloor"], ["Ship AIS signal gaps", "dev", "Wake"],
+        ["Declared tests and interference notices", "now", "Noisefloor"], ["Ship AIS signal gaps", "now", "Wake"],
         ["Satellite spectrum filings", "planned", "Orbit"], ["HF, satellite-link and radar interference", "research", ""]] },
     { k: "space", name: "Space", y: 860,
       sub: "Orbits, satellites, launches and space weather.",
@@ -63,7 +63,7 @@
       sub: "Airspace, flights, notices to aviation and weather.",
       feeds: [["Flight tracks (ADS-B)", "now", "Noisefloor"], ["EASA conflict-zone bulletins", "now", "Noisefloor, Cordon"],
         ["FAA GPS interference tests", "now", "Noisefloor"], ["Storm warnings (NHC, SPC)", "now", "Elements"],
-        ["Operational weather and illumination", "now", "Vis"], ["NOTAMs", "planned", "Cordon"],
+        ["Operational weather and illumination", "now", "Vis"], ["NOTAMs", "now", "Cordon"],
         ["Military flights", "planned", "Tempo"]] },
     { k: "land", name: "Land and maritime", y: 1120,
       sub: "Terrain, settlements, infrastructure, coasts and sea lanes, down to the seabed.",
@@ -71,7 +71,7 @@
         ["Navigational warnings (NGA)", "now", "Noisefloor, Cordon"], ["Quakes, volcanoes, fires and floods", "now", "Elements"],
         ["Chokepoint transit volume (IMF PortWatch)", "now", "Wake"], ["Port throughput (IMF PortWatch)", "dev", "Wake"], ["Undersea cable corridors", "now", "Blackout, Wake"],
         ["Power: a nuclear plant's off-site power, US outages and grid demand", "now", "Blackout"],
-        ["Night lights (NASA Black Marble)", "dev", "Blackout"]] }
+        ["Night lights (NASA Black Marble)", "now", "Blackout"]] }
   ];
   var LK = LAYERS.map(function (l) { return l.k; });
   var L = {};
@@ -84,11 +84,11 @@
       line: "The common operational picture: every layer's findings on one map, so a place or topic that turns up in more than one layer stands out. Outages are already read against hazards, notices and press attention in the same country; convergence scoring, checked by Verdict, is in development." },
     { id: "verdict", name: "Verdict", status: "beta", core: true, at: [772, 196],
       href: "https://verdict.theintelligence.company/", ask: "How accurate are the forecasts?",
-      line: "Logs every forecast and warning with the rule that will settle it, syncs the event calendar, and scores calibration in public." },
+      line: "Logs each forecast registered there with the rule that will settle it, syncs the event calendar, and scores calibration in public." },
 
     { id: "watchfloor", name: "Watchfloor", status: "beta", home: "systems", reach: LK.slice(1), at: [800, 300],
       href: "https://watchfloor.theintelligence.company", ask: "Which conflicts are escalating?",
-      line: "A daily warning picture for the conflict zones and strategic topics on its watch list, built from the world's news and split by source group." },
+      line: "A daily picture of news coverage for the conflict zones and strategic topics on its watch list, split by source group." },
     { id: "tempo", name: "Tempo", status: "planned", home: "systems", reach: ["air", "land", "space"], at: [728, 322], end: true,
       line: "Military activity: exercises, deployments and flights." },
     { id: "headwind", name: "Headwind", status: "beta", home: "systems", reach: ["land"], at: [905, 336],
@@ -109,7 +109,7 @@
       line: "Official statements, Security Council votes and African Union communiqués, with a check of what was said against what was done." },
     { id: "undertow", name: "Undertow", status: "beta", home: "human", reach: ["cyber", "systems"], at: [780, 426],
       href: "https://undertow.theintelligence.company", ask: "Which influence operations have platforms and governments taken down?",
-      line: "Covert influence operations as the platforms and governments that disrupted them report them: Meta's takedown networks, Google's influence-operations bulletins, OpenAI's threat reports, TikTok's reports under the EU Code of Conduct, and the EEAS's named operations. Each gives the origin the publisher assessed, the targets, and the DISARM techniques described, with a STIX 2.1 export. Operations only: no account handles, links or names of individuals." },
+      line: "Covert influence operations as the platforms and governments that disrupted them report them: Meta's takedown networks, Google's influence-operations bulletins, OpenAI's and Anthropic's threat reports, TikTok's reports under the EU Code of Conduct, and the EEAS's named operations. Each gives the origin the publisher assessed, the targets, and the DISARM techniques described, with a STIX 2.1 export. Operations only: no account handles, links or names of individuals." },
     { id: "temper", name: "Temper", status: "planned", home: "human", reach: ["systems", "land", "cyber"], at: [880, 506],
       line: "Unrest, displacement, public attention, press freedom and pressure on civil society." },
     { id: "relief", name: "Relief", status: "beta", home: "human", reach: ["systems", "land"], at: [800, 548], end: true,
@@ -121,7 +121,7 @@
       line: "Cyber threat intelligence: ransomware groups and their victims, exploited vulnerabilities and advisories, with the history kept." },
     { id: "blackout", name: "Blackout", status: "beta", home: "cyber", reach: ["land", "systems", "human"], at: [690, 650],
       href: "https://blackout.theintelligence.company", ask: "Where are the lights going out and the internet going dark?",
-      line: "Where the lights go out and the internet goes dark: country outages from Georgia Tech IODA and Cloudflare Radar, censorship measurements from OONI, BGP hijacks and route leaks from Cloudflare Radar, the Zaporizhzhya nuclear plant's off-site power as the IAEA reports it, US power outages by county and US grid operators' demand against their own forecasts, a watch on the Starlink, Amazon, Microsoft and Google networks and on eleven providers' own status pages, and a hand-compiled register of submarine cable corridors. A drop is never called a shutdown: OONI measuring blocking rise in the outage's own hours supports one, and a drop alone may be a power or physical fault. Night lights from NASA's Black Marble are built and start once NASA's data access is in place." },
+      line: "Where the lights go out and the internet goes dark: country outages from Georgia Tech IODA and Cloudflare Radar, censorship measurements from OONI, BGP hijacks and route leaks from Cloudflare Radar, the Zaporizhzhya nuclear plant's off-site power as the IAEA reports it, US power outages by county and US grid operators' demand against their own forecasts, a watch on the Starlink, Amazon, Microsoft and Google networks and on eleven providers' own status pages, and a hand-compiled register of submarine cable corridors. A drop is never called a shutdown: OONI measuring blocking rise in the outage's own hours supports one, and a drop alone may be a power or physical fault. Night lights over watched cities come from NASA's Black Marble." },
 
     { id: "noisefloor", name: "Noisefloor", status: "live", home: "ems", reach: ["air", "space", "land"], at: [578, 694],
       href: "https://noisefloor.theintelligence.company", ask: "Is GPS being jammed or spoofed?",
@@ -129,27 +129,27 @@
 
     { id: "fieldcast", name: "FieldCast", status: "dev", home: "space", reach: ["ems", "air", "land"], at: [610, 900],
       ask: "Will space weather throw off GPS in the field?",
-      line: "An outlook for GPS reliability in the field, including high-precision (RTK) positioning, from ionospheric disturbance measured at public base stations. Validated on the May and October 2024 storms." },
+      line: "Lists the GPS satellites that are out of service and shows how much HF radio signal the upper atmosphere is absorbing." },
     { id: "orbit", name: "Orbit", status: "beta", home: "space", reach: ["ems", "land", "systems"], at: [862, 904],
       href: "https://orbit.theintelligence.company", ask: "What reached orbit, came down or changed in the satellite catalog?",
-      line: "What is in Earth orbit and what changed, from public catalogs: objects new to orbit in the last 7 and 30 days with each launch's payloads, reentries, changes to the satellite catalog between Orbit's own readings, orbit changes in a watch list of satellites, and the GEO belt, with objects in orbit counted by owner. Each launch links to its record on Launch, which holds the schedule. From Jonathan McDowell's GCAT (CC BY 4.0) and Space-Track. Measurements and reports only; Orbit adds no judgment. Updated every six hours." },
+      line: "What is in Earth orbit and what changed, from public catalogs: objects new to orbit in the last 7 and 30 days with each launch's payloads, reentries, changes to the satellite catalog between Orbit's own readings, orbit changes in a watch list of satellites, and the GEO belt, with objects in orbit counted by owner. Each launch links to its record on Launch, which holds the schedule. From Jonathan McDowell's GCAT (CC BY 4.0) and Space-Track. Orbit gives what was measured or reported, flags behaviour by published rules, and does not say why a satellite moved. Updated every six hours." },
     { id: "launch", name: "Launch", status: "beta", home: "space", reach: ["air", "land"], at: [736, 930],
       href: "https://launch.theintelligence.company", ask: "What launches are scheduled, where are their closures, and which launches do they match?",
-      line: "Launches and the closure areas around them: launches scheduled from The Space Devs' Launch Library 2, the FAA's space-operations flight restrictions in force, scheduled launches that coincide with an announced closure area in time, in time and place, or as a launch since dated, a searchable history of launches since 2012 and closures since 2023 with each notice's own text, and where each pad's closures fall. Each orbital launch links to its objects on Orbit. Observations only; Launch makes no forecasts. Worldwide NOTAMs wait on FAA access." },
+      line: "Launches and the closure areas around them: launches scheduled from The Space Devs' Launch Library 2, the FAA's space-operations flight restrictions in force, scheduled launches that coincide with an announced closure area in time, in time and place, or as a launch since dated, a searchable history of launches since 2012 with the closure notices that sources list for them, and where each pad's closures fall. Each orbital launch links to its objects on Orbit. Observations, and Launch's own scored calls on them. A call is a forecast and is never an alert. Worldwide NOTAMs come from the FAA's NOTAM service, read through Cordon." },
 
     { id: "cordon", name: "Cordon", status: "beta", home: "air", reach: ["land", "space", "systems", "human"], at: [756, 1036], end: true,
       href: "https://cordon.theintelligence.company", ask: "Where are authorities warning people away?",
-      line: "Where authorities warn people away: State Department travel advisories and embassy departure status, EASA conflict-zone bulletins for airspace, and NGA navigational warnings at sea. NOTAMs and launch hazard areas are planned." },
+      line: "Where authorities warn people away: State Department travel advisories and embassy departure status, EASA conflict-zone bulletins for airspace, and NGA navigational warnings at sea." },
     { id: "vis", name: "Vis", status: "beta", home: "air", reach: ["land", "space"], at: [560, 1018],
       href: "https://vis.theintelligence.company", ask: "Will weather or darkness limit operations?",
-      line: "Operational weather and illumination for Watchfloor's conflict zones: how likely wind, poor visibility, heavy rain or snow, icing, extreme heat or cold, or low cloud are to reach indicative limits at named airfields and ports over the next 7 days, from the NOAA and ECMWF ensembles, with each night's moonlight and darkness. A thunderstorm hazard and scoring against station reports are planned." },
+      line: "Operational weather and illumination for Watchfloor's conflict zones: how likely wind, poor visibility, heavy rain or snow, icing, extreme heat or cold, or low cloud are to reach indicative limits at named airfields and ports over the next 7 days, from the NOAA and ECMWF ensembles, with each night's moonlight and darkness. A thunderstorm hazard is on trial, and forecasts are scored where station reports allow it." },
 
     { id: "elements", name: "Elements", status: "beta", home: "land", reach: ["air", "systems", "human"], at: [530, 1125],
       href: "https://elements.theintelligence.company", ask: "Where are natural hazards hitting?",
-      line: "Natural hazards as the authorities report them, on one map. Worldwide: earthquakes from USGS (with impact alerts) and from EMSC's independent catalogue, NASA satellite fire detections, GDACS alerts and Copernicus disaster mapping. Regional: weather warnings for the US (NOAA) and for 38 European countries and Israel (MeteoAlarm), NOAA hurricane-center storms, and tsunami messages for North America, the Pacific and the Caribbean. US only for now: wildfire incidents (NIFC), NOAA severe-storm outlooks, the US Drought Monitor and USGS volcano alert levels. Weather for more of the world and a radiation lane are planned." },
+      line: "Natural hazards as the authorities report them, on one map. Worldwide: earthquakes from USGS (with impact alerts) and from EMSC's independent catalogue, NASA satellite fire detections, GDACS alerts and Copernicus disaster mapping. Regional: weather warnings for the US (NOAA) and for 38 European countries and Israel (MeteoAlarm), NOAA hurricane-center storms, and tsunami messages for North America, the Pacific and the Caribbean. US only for now: wildfire incidents (NIFC), NOAA severe-storm outlooks, the US Drought Monitor, USGS volcano alert levels and the Nuclear Regulatory Commission's event and reactor reports. Weather for more of the world is planned." },
     { id: "wake", name: "Wake", status: "beta", home: "land", reach: ["ems", "systems"], at: [900, 1152],
       href: "https://wake.theintelligence.company", ask: "What is moving through maritime chokepoints?",
-      line: "Vessel transits through 28 maritime chokepoints, from Hormuz and Bab el-Mandeb to Malacca and Panama: IMF PortWatch's daily counts by ship type, as weekly means compared with the 90 days before and the same weeks a year earlier. Updated by hand once a week. Measurements only. Planned: port throughput, Baltic open AIS gaps and undersea cable corridors." }
+      line: "Vessel transits through 28 maritime chokepoints, from Hormuz and Bab el-Mandeb to Malacca and Panama: IMF PortWatch's daily counts by ship type, as weekly means compared with the 90 days before and the same weeks a year earlier. The PortWatch counts are read by hand, and each gives the week it covers. Every six hours Wake also reads ships' AIS signals for gaps near Baltic cables and pipelines. Measurements only." }
   ];
   var P = {};
   PROGRAMS.forEach(function (p) { P[p.id] = p; if (p.core) { p.home = null; p.reach = LK.slice(); } });
@@ -173,8 +173,8 @@
     t0: {
       name: "Seabed cables to network outages",
       layers: ["land", "cyber", "systems"],
-      programs: ["wake", "blackout", "watchfloor", "cop"],
-      line: "An NGA cable-work warning or loitering vessel over a submarine cable corridor (Wake) pairs with a country-level BGP or probing drop (Blackout) and tips Watchfloor's infrastructure indicators."
+      programs: ["cordon", "wake", "blackout", "cop"],
+      line: "Cordon lists NGA's warnings of cable work, and Wake lists ships that go silent or slow near Baltic cables. On COP's map, either can be read beside a country's internet drop from Blackout."
     },
     t1: {
       name: "Contested airspace and navigation",
@@ -192,7 +192,7 @@
       name: "Space weather to spectrum and networks",
       layers: ["space", "ems", "cyber", "human"],
       programs: ["fieldcast", "noisefloor", "blackout", "context"],
-      line: "Geomagnetic and ionospheric storms (FieldCast) degrade HF and satellite links in the spectrum (Noisefloor) and help rule out natural causes before attributing an outage."
+      line: "Geomagnetic storms and solar flares can degrade HF radio and satellite links. Noisefloor publishes the space weather, FieldCast shows the HF absorption, and Blackout gives the levels measured in an outage's own hours."
     },
     t4: {
       name: "Natural hazards and cyber pressure on lifelines",
@@ -204,7 +204,7 @@
       name: "Ionosphere to GPS receiver",
       layers: ["space", "ems"],
       programs: ["fieldcast", "noisefloor"],
-      line: "Total electron content gradients in the ionosphere (FieldCast) cross directly into GPS receiver integrity in the spectrum (Noisefloor)."
+      line: "A disturbed ionosphere can degrade GPS reception. Noisefloor lists the day's strongest ionospheric readings beside its maps of GPS interference, and FieldCast lists the GPS satellites that are out of service."
     }
   };
 
@@ -399,7 +399,7 @@
     return CLOSE + '<p class="oe-k">How it works</p><ol class="oe-how">' +
       '<li><b>Collect</b>One pipeline per program, on public, licence-checked feeds. Each program reaches every layer its sources touch.</li>' +
       '<li><b>Analyze</b>Each layer against its own baseline, then every layer read together in the COP.</li>' +
-      '<li><b>Publish</b>Daily pictures, warnings and forecasts, with sources, methods and a public scorecard.</li></ol>' +
+      '<li><b>Publish</b>Daily pictures and forecasts, with sources, methods and a public scorecard.</li></ol>' +
       '<p class="oe-sec">Each plate is one layer, registered to the same ground. The left column groups the layers by kind; the right column shows doctrine’s grouping of the same layers. A tag sits on a program’s home layer, and the vertical threads show how tips travel across layers: ' +
       (phone.matches ? "tap" : "select") + ' any plate, tag or thread to inspect it.</p>';
   }

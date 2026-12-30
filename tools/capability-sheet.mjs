@@ -105,7 +105,7 @@ ${g.programs.map((p) => {
 <meta property="og:image" content="https://theintelligence.company/img/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit.">
+<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit. A drawing shows the layers that the programs watch, stacked from land and maritime at the bottom to systems at the top.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
