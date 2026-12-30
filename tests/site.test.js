@@ -113,8 +113,10 @@ test("the drawing's legend has one entry for each label, each with its own mark"
 });
 
 test("the methods page defines Live and Beta, and says what is still open for every Beta program and no other", () => {
-  const own = read("tools/live-and-beta.html");
-  const page = read("site/methods/index.html");
+  // The build writes LF and a Windows checkout has CRLF, so line ends are left out of the comparison.
+  const lf = (p) => read(p).replace(/\r\n/g, "\n");
+  const own = lf("tools/live-and-beta.html");
+  const page = lf("site/methods/index.html");
   assert.ok(page.includes(own), "site/methods/index.html carries tools/live-and-beta.html as written");
   assert.ok(page.indexOf(own) < page.indexOf('id="watchfloor"'), "before the first card");
   assert.equal((own.split("<table")[0].match(/<li><strong>/g) || []).length, 5, "five conditions");

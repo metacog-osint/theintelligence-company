@@ -18,6 +18,7 @@ const RECORDS = {
   "https://cop.theintelligence.company/data/sources.json": fixture("cop-sources.json"),
 };
 const PHONE = { width: 390, height: 844 }, LAPTOP = { width: 1440, height: 900 };
+const SMALL_PHONE = { width: 375, height: 812 }; // 15px under PHONE, so a table that only just fits there still fails
 
 let browser, site;
 before(async () => { site = await startSite(); browser = await launch(); });
@@ -62,7 +63,7 @@ describe("tables on a phone", () => {
   test("every table fits the screen, except the two that keep a width they can be read at; each region takes the keyboard", async () => {
     assert.ok(PAGES.length >= 9, "found the pages with tables");
     for (const name of PAGES) {
-      const t = await open(`/${name}/`);
+      const t = await open(`/${name}/`, { viewport: SMALL_PHONE });
       try {
         const regions = await t.page.$$eval(".tagging-scroll", (els) => els.map((e) => ({ label: e.getAttribute("aria-label"),
           over: e.scrollWidth - e.clientWidth, table: e.querySelector("table").getBoundingClientRect().width,
