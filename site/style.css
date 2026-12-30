@@ -314,6 +314,7 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .doc a { color: var(--acc); }
 .doc p, .doc li { overflow-wrap: anywhere; }
 .doc code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.doc .tagging-table td > code { overflow-wrap: break-word; } /* a column stays as wide as its longest name; a linked file path may still break */
 .doc pre { overflow-x: auto; margin-bottom: 14px; }
 .doc .tagging-scroll { margin: 8px 0 20px; }
 .doc .doc-nav { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 18px; margin: 18px 0 24px; }

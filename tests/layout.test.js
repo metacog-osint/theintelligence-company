@@ -75,6 +75,21 @@ describe("tables on a phone", () => {
     }
   });
 
+  test("a version or field name in a table is never broken inside a word", async () => {
+    for (const name of PAGES) {
+      const t = await open(`/${name}/`);
+      try {
+        const broken = await t.page.$$eval(".tagging-table td > code", (els) => els.flatMap((c) => {
+          const node = c.firstChild, text = node.data, range = document.createRange();
+          const top = (i) => { range.setStart(node, i); range.setEnd(node, i + 1); return range.getBoundingClientRect().top; };
+          const cuts = [...Array(text.length).keys()].slice(1).filter((i) => /\w/.test(text[i - 1]) && /\w/.test(text[i]) && top(i) > top(i - 1) + 4);
+          return cuts.map((i) => `${text.slice(0, i)}|${text.slice(i)}`);
+        }));
+        assert.deepEqual(broken, [], name);
+      } finally { await t.close(); }
+    }
+  });
+
   // How far the region's first and last pixels are from the page's own background, just above the headings' text.
   async function edges(page, scrollTo) {
     const box = await page.evaluate((to) => {
