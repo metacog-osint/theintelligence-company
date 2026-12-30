@@ -188,6 +188,8 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .plist-fold[open] > summary::after { transform: rotate(-135deg); }
 .plist-fold > summary:hover { color: var(--acc); }
 .plist-n { font: 400 13px/1 var(--mono); color: var(--mut); }
+.plist-key { padding-top: 14px; font-size: 15px; }
+.plist-key a { color: var(--acc); }
 @media (prefers-reduced-motion: reduce) { .plist-fold > summary::after { transition: none; } }
 
 /* About and contact */
@@ -252,11 +254,15 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .tagging { padding-top: 56px; padding-bottom: 72px; }
 .tagging-lede { max-width: 44em; margin: 20px 0 32px; }
 .tagging-h { font: 500 1.6rem/1.2 var(--serif); margin: 40px 0 16px; }
+/* A link to a section stops below the fixed house bar, not under it. */
+.tagging-h[id], .doc h3[id] { scroll-margin-top: calc(var(--tic-house-h, 0px) + 16px); }
 .tagging-scroll { overflow-x: auto; }
 .tagging-table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15px; }
 .tagging-table th, .tagging-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
 .tagging-table thead th { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mut); border-bottom-color: var(--ink); }
 .tagging-table tbody th { font-weight: 600; color: var(--ink); }
+/* Live and Beta (tools/live-and-beta.html): two columns of plain text, which wrap at any width */
+.beta-table { min-width: 0; margin: 8px 0 20px; }
 
 /* Status and Sources pages (site/status/status.js) */
 .st-sum { margin: 0 0 16px; }

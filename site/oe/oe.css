@@ -44,13 +44,14 @@
 .oe-all-btn:hover, .oe-all-btn:focus-visible { text-decoration: underline; }
 .oe-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* status dots: live (solid), beta or in development (half), planned (hollow), core (dashed) */
+/* status dots, told apart by shape as well as colour: live (solid), beta (half), in development (dashed ring),
+   planned (hollow ring) */
 .oe-sdot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 1px; margin-right: 7px; }
 .oe-qm .oe-sdot, .oe-chip .oe-sdot, .oe-all .oe-sdot, .oe-pchip i { margin-right: 0; }
 .k-live { background: var(--live); }
-.k-dev { background: linear-gradient(90deg, transparent 50%, var(--beta) 50%); border: 1.5px solid var(--beta); }
+.k-beta { background: linear-gradient(90deg, transparent 50%, var(--beta) 50%); border: 1.5px solid var(--beta); }
+.k-dev { border: 1.5px dashed var(--beta); }
 .k-plan { border: 1.5px solid #B8C2D3; }
-.k-core { border: 1.5px dashed var(--cyan); }
 
 /* scope bar: the seven layers, top to bottom; filled where the program reaches, outlined at home */
 .oe-scope { display: inline-flex; gap: 3px; margin-top: 3px; }
@@ -129,11 +130,12 @@
 .oe-svg .chip { cursor: pointer; outline: none; }
 .oe-svg .chip .pill { fill: #060A14; fill-opacity: .92; stroke-width: 1.2; }
 .oe-svg .chip-live .pill { stroke: #5FD0E8; stroke-opacity: .85; }
+.oe-svg .chip-beta .pill { stroke: #F6D365; stroke-opacity: .85; }
 .oe-svg .chip-dev .pill { stroke: #F6D365; stroke-opacity: .85; stroke-dasharray: 4 3; }
-.oe-svg .chip-core .pill { stroke: #5FD0E8; stroke-opacity: .85; stroke-dasharray: 5 4; fill-opacity: .7; }
 .oe-svg .chip-live .dot { fill: #6EE7A8; }
-.oe-svg .chip-dev .dot { fill: #F6D365; }
-.oe-svg .chip-core .dot { fill: none; stroke: #5FD0E8; stroke-width: 1.5; stroke-dasharray: 2 2; }
+.oe-svg .chip-beta .dot { fill: #F6D365; }
+.oe-svg .chip-beta .ring { fill: none; stroke: #F6D365; stroke-width: 1.5; }
+.oe-svg .chip-dev .dot { fill: none; stroke: #F6D365; stroke-width: 1.5; stroke-dasharray: 2 2; }
 .oe-svg .chip .ctx { font: 600 16px "IBM Plex Sans", sans-serif; fill: #FFFFFF; }
 .oe-svg .chip-plan .ctx { font: 500 13.5px "IBM Plex Sans", sans-serif; fill: #E2E7EF; paint-order: stroke; stroke: #070C17; stroke-width: 4px; stroke-linejoin: round; }
 .oe-svg .chip-plan .ring { fill: #070C17; stroke: #C5CEDB; stroke-width: 1.5; }
