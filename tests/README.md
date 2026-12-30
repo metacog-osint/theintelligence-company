@@ -5,7 +5,7 @@ Checks for the hub site (`../site`), the house bar every program site carries, a
 
 | File | What it checks | Needs |
 | --- | --- | --- |
-| `site.test.js` | House rules from `CLAUDE.md`, read from the files: the four program lists agree (house bar, drawing, product list, 404 page), no inline code or styles (CSP), new-tab links, absolute URLs on the 404 page, `connect-src`, ruled-out wording, footer date vs sitemap, version lines | Node only |
+| `site.test.js` | The site's own rules, read from its files. The house bar, the drawing, the home page's product list and the 404 page name the same programs, with the same links and stages. Pages carry no inline scripts or styles, because the content security policy (CSP) blocks both, and the policy's `connect-src` lists exactly the sites that the scripts read. A link to another site opens in a new tab and says so to a screen reader. The 404 page uses absolute addresses, because it is served at any depth. Some wording stays out: the pages say GPS rather than GNSS, and never put "25-year" before a noun. The footer's date matches the sitemap, and each shared script reports the version that its header gives | Node only |
 | `serve.test.js` | `serve.py` sends `firebase.json`'s headers, serves `404.html` for missing pages, and accepts many connections at once (a backlog of 5 made Windows refuse a browser's sixth) | Node, Python |
 | `browser.test.js` | The home page in Chromium with sample feeds: Latest lines, "Updated … ago", "running late", fallbacks when feeds fail, the guide, keyboard, phone layout, the drawing's labels (no overlaps, inside their plates, 9 px at 1440×900), the 404 page | Playwright |
 | `nav.test.js` | The house bar on a stand-in product page: menu, "You are here", keyboard, phone | Playwright |
@@ -13,6 +13,7 @@ Checks for the hub site (`../site`), the house bar every program site carries, a
 | `swx.test.js` | "Space weather now" (`tic-swx.js`): the reading rules on hand-made files in Node (older than `valid_for_s`, NOAA marked stale, levels not read, another contract, advisories unread, in force or forecast, the link kept on Noisefloor); the line on a stand-in program page under a strict CSP: wording, one read without cookies, file text as text, hidden with no current reading, hidden once a reading passes its time and back after a newer read, time settings; axe light and dark, 320 px | Node, Playwright, axe |
 | `tabs.test.js` | The sections row (`tic-tabs.js`): one group at a time on phones, every group on desktop, deep links into a group, keyboard, resize, no script; axe light and dark from the top of the page | Playwright, axe |
 | `about-pages.test.js` | /about/: sitemap, links, no inline code, one person and no employer named, axe light and dark, no sideways scroll; and on every hub page the line beside the name, the footer links, the canonical address and the link-preview tags | Node, Playwright, axe |
+| `layout.test.js` | How the pages sit on the screen: the home page's button on the first screen at 1440×900 and 390×844; every table on a phone fits, stacks or scrolls with a shadow on the side that holds more; space around headings and links | Playwright |
 | `a11y.test.js` | axe (WCAG 2.2 AA and best practices) in light and dark, desktop and phone; contrast of the drawing's labels | Playwright, axe |
 | `registry.test.js` | The drawing (`oe/oe.js` `LAYERS`, each program's `home`) and the house bar (`tic-nav.js` `GROUPS`, each program's `layer`) against the doctrine kit's program registry (`vocab/programs.json`: `layers`, each program's `layer`), read from the pinned extract `fixtures/kit-registry-layers.json`. Ids on one side only are listed in the test with why | Node only |
 | `feeds.test.js` | `check-live.js` itself, against a stand-in server | Node |
@@ -47,8 +48,10 @@ $env:BROWSER_CHANNEL = "msedge"; npm test     # PowerShell (stays set in that wi
 BROWSER_CHANNEL=msedge npm test               # Git Bash, Linux, macOS
 ```
 
-Edge and Playwright's Chromium share the Chromium engine, so results match apart from text rendering details; the
-drawing's label checks are written to pass on both, and on GitHub's runner (`CLAUDE.md`, "The drawing's labels").
+Edge and Playwright's Chromium share the Chromium engine, so results match apart from text rendering details. The
+drawing's label checks have to pass on both, and on GitHub's runner: no label or program tag may overlap another, leave
+its plate or run off the edge, and on a screen of 1440×900 or larger each is at least 9 px tall. Browsers round letter
+widths differently, so leave a few units of room around a label when you move one.
 
 ## Sample feeds
 

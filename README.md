@@ -4,6 +4,8 @@ The company's home page, https://theintelligence.company, and the canonical home
 Company site shares. The programs themselves (COP, Noisefloor, Vigil, Blackout, Orbit, Launch and the rest) each have
 their own repository and site; the home page lists them by layer.
 
+<img src="docs/layers.png" width="720" alt="The layer drawing from the home page: seven plates stacked over one patch of ground, from Systems at the top through Human, Cyberspace, Electromagnetic spectrum, Space and Air to Land and maritime. Each program's tag sits on its home layer, COP and Verdict stand above the stack, and threads join the layers. A column on the left groups the layers by kind, and one on the right groups them by doctrine.">
+
 ## What is here
 
 | Path | What it is |

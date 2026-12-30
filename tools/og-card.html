@@ -3,32 +3,76 @@
 <head>
 <meta charset="utf-8">
 <title>Link preview card</title>
-<!-- Source for site/img/og-card.png (1200x630): the picture LinkedIn, Slack, Signal and others show when the hub's
-     link is pasted. Uses the site's own fonts and colours ("The Briefing"). Regenerate with the command in CLAUDE.md
-     ("Link preview"). Not deployed: only site/ is published. -->
+<!-- Source for two pictures, in the site's own fonts and colours ("The Briefing"). Not deployed: only site/ is published.
+       site/img/og-card.png (1200x630) is what LinkedIn, Slack, Signal and others show when the hub's link is pasted.
+       docs/layers.png (1004x1166) is the whole layer drawing, for README.md. It is this page opened with ?drawing.
+     Both take the drawing from site/index.html and its program tags from site/oe/oe.js, so rebuild both when either
+     changes. The page needs http, for the fonts and the drawing. From the repository's root:
+       python -m http.server 5071 --bind 127.0.0.1
+       msedge --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=8000 --window-size=1200,630
+         --screenshot=FULL_PATH/site/img/og-card.png http://127.0.0.1:5071/tools/og-card.html
+     For the second picture, use --window-size=1004,1166, docs/layers.png and og-card.html?drawing. -->
+<link rel="stylesheet" href="../site/oe/oe.css">
 <style>
 @font-face { font-family: "Newsreader"; font-weight: 400 600; src: url("../site/fonts/newsreader-latin.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400 600; src: url("../site/fonts/ibm-plex-sans-latin.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("../site/fonts/ibm-plex-mono-500-latin.woff2") format("woff2"); }
 html, body { margin: 0; }
 body { width: 1200px; height: 630px; overflow: hidden; background: #F7F5F0; color: #14202E; }
-.card { box-sizing: border-box; height: 630px; padding: 60px 80px 58px; display: flex; flex-direction: column; }
-.mast { display: flex; align-items: center; gap: 20px; padding-bottom: 26px; border-bottom: 5px double #14202E;
-  font: 600 42px/1.1 "Newsreader", Georgia, serif; letter-spacing: -.01em; }
-h1 { flex: 1; margin: 0; display: flex; align-items: center; font: 500 84px/1.04 "Newsreader", Georgia, serif;
+.card { display: grid; grid-template-columns: 1fr 520px; height: 630px; }
+.words { box-sizing: border-box; padding: 56px 40px 52px 64px; display: flex; flex-direction: column; }
+.mast { display: flex; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 5px double #14202E;
+  font: 600 38px/1.1 "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+h1 { flex: 1; margin: 0; display: flex; align-items: center; font: 500 74px/1.04 "Newsreader", Georgia, serif;
   letter-spacing: -.02em; }
-.foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
-  font: 500 22px/1.3 "IBM Plex Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; }
-.lines { color: #8F5509; }
+.lines { font: 500 22px/1.5 "IBM Plex Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: #8F5509; }
+.lines span { display: block; }
+.plate { position: relative; }
+.oe-svg { width: 100%; max-height: none; }
+.oe-svg .flow { display: none; } /* the moving marks on the threads, which would differ from one build to the next */
+.credit { position: absolute; left: 24px; right: 24px; bottom: 14px; margin: 0; font: 400 13px/1.35 "IBM Plex Sans", sans-serif; color: #B8C2D3; }
+/* On the card, the plates, the threads between them and the layer names in their larger size. The rest is too small there. */
+body:not(.drawing) .oe-svg { position: absolute; inset: 6px 0 auto; height: 572px; }
+body:not(.drawing) .oe-svg :is(.ann, .nm-d, .chips, .zones, .dzones, .cols-h) { display: none; }
+body:not(.drawing) .oe-svg .nm-m { display: block; font-size: 40px; }
+.drawing, .drawing .card, .drawing .plate { width: 1004px; height: 1166px; }
+.drawing .card { display: block; }
+.drawing .words { display: none; }
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="mast">
-    <svg width="58" height="58" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" fill="#14202E"/></svg>
-    The Intelligence Company
+  <div class="words">
+    <div class="mast">
+      <svg width="50" height="50" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#E3A83B" stroke-width="3.5"/><circle cx="17" cy="17" r="4.5" fill="#14202E"/></svg>
+      The Intelligence Company
+    </div>
+    <h1>Open-source intelligence, from seabed to&nbsp;orbit.</h1>
+    <div class="lines"><span>Conflict · GPS · Cyber</span> <span>Space · Hazards · Forecasting</span></div>
   </div>
-  <h1>Open-source intelligence, from seabed to&nbsp;orbit.</h1>
-  <div class="foot"><span class="lines">Conflict · GPS · Cyber · Space · Hazards · Forecasting</span></div>
+  <div class="plate oe" id="plate">
+    <p class="credit">Drawing &copy; 2026 Thomas Brummer, adapted from JP 2-01.3, <cite>Joint Intelligence Preparation of the Operational Environment</cite> (21 May 2014), Figure I-1.</p>
+  </div>
 </div>
+<script>
+const whole = location.search === "?drawing";
+document.body.classList.toggle("drawing", whole);
+window.ticWatchfloor = new Promise(() => {}); // the drawing's script would read a live feed, and a picture carries none
+(async () => {
+  const html = await (await fetch("../site/index.html")).text();
+  const layers = document.adoptNode(new DOMParser().parseFromString(html, "text/html").getElementById("layers"));
+  document.body.append(layers);
+  await Promise.all([...document.fonts].map((f) => f.load())); // the tags are sized to their words
+  const js = document.createElement("script");
+  js.src = "../site/oe/oe.js";
+  document.body.append(js);
+  await new Promise((done) => { js.onload = done; });
+  await document.fonts.ready;
+  const svg = document.getElementById("oe-svg");
+  if (!whole) svg.setAttribute("viewBox", "230 190 860 1070"); // the plates and their names
+  document.getElementById("plate").prepend(svg);
+  layers.remove();
+})();
+</script>
 </body>
 </html>
