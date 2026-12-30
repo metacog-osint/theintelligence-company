@@ -5,7 +5,7 @@ Checks for the hub site (`../site`), the house bar every program site carries, a
 
 | File | What it checks | Needs |
 | --- | --- | --- |
-| `site.test.js` | House rules from `CLAUDE.md`, read from the files: the four program lists agree (house bar, drawing, product list, 404 page), no inline code or styles (CSP), new-tab links, absolute URLs on the 404 page, `connect-src`, ruled-out wording, footer date vs sitemap, version lines | Node only |
+| `site.test.js` | The site's own rules, read from its files. The house bar, the drawing, the home page's product list and the 404 page name the same programs, with the same links and stages. Pages carry no inline scripts or styles, because the content security policy (CSP) blocks both, and the policy's `connect-src` lists exactly the sites that the scripts read. A link to another site opens in a new tab and says so to a screen reader. The 404 page uses absolute addresses, because it is served at any depth. Some wording stays out: the pages say GPS rather than GNSS, and never put "25-year" before a noun. The footer's date matches the sitemap, and each shared script reports the version that its header gives | Node only |
 | `serve.test.js` | `serve.py` sends `firebase.json`'s headers, serves `404.html` for missing pages, and accepts many connections at once (a backlog of 5 made Windows refuse a browser's sixth) | Node, Python |
 | `browser.test.js` | The home page in Chromium with sample feeds: Latest lines, "Updated … ago", "running late", fallbacks when feeds fail, the guide, keyboard, phone layout, the drawing's labels (no overlaps, inside their plates, 9 px at 1440×900), the 404 page | Playwright |
 | `nav.test.js` | The house bar on a stand-in product page: menu, "You are here", keyboard, phone | Playwright |
@@ -47,8 +47,10 @@ $env:BROWSER_CHANNEL = "msedge"; npm test     # PowerShell (stays set in that wi
 BROWSER_CHANNEL=msedge npm test               # Git Bash, Linux, macOS
 ```
 
-Edge and Playwright's Chromium share the Chromium engine, so results match apart from text rendering details; the
-drawing's label checks are written to pass on both, and on GitHub's runner (`CLAUDE.md`, "The drawing's labels").
+Edge and Playwright's Chromium share the Chromium engine, so results match apart from text rendering details. The
+drawing's label checks have to pass on both, and on GitHub's runner: no label or program tag may overlap another, leave
+its plate or run off the edge, and on a screen of 1440×900 or larger each is at least 9 px tall. Browsers round letter
+widths differently, so leave a few units of room around a label when you move one.
 
 ## Sample feeds
 
