@@ -286,6 +286,9 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 /* On a phone the capability sheet, the tags and the status page's program table stack: the name and its state on one
    line, the rest below. The header row is laid out the same way, so each heading stands where its values do. */
 @media screen and (max-width: 640px) {
+  /* The method cards' overview keeps its four columns, so its letters and gaps are a little smaller. */
+  [aria-label$=": one per program"] > .tagging-table { font-size: 14px; }
+  [aria-label$=": one per program"] > .tagging-table th, [aria-label$=": one per program"] > .tagging-table td { padding-right: 8px; }
   .tagging-table tr > :last-child { padding-right: 0; }
   .src .tagging-table { table-layout: fixed; }
   .src .tagging-table th { overflow-wrap: anywhere; }
