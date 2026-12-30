@@ -397,9 +397,9 @@
   var CLOSE = '<button type="button" class="oe-x" data-close aria-label="Close">×</button>';
   function howHTML() {
     return CLOSE + '<p class="oe-k">How it works</p><ol class="oe-how">' +
-      '<li><span class="oe-n">1</span><span><b>Collect</b>One pipeline per program, on public, licence-checked feeds. Each program reaches every layer its sources touch.</span></li>' +
-      '<li><span class="oe-n">2</span><span><b>Analyze</b>Each layer against its own baseline, then every layer read together in the COP.</span></li>' +
-      '<li><span class="oe-n">3</span><span><b>Publish</b>Daily pictures, warnings and forecasts, with sources, methods and a public scorecard.</span></li></ol>' +
+      '<li><b>Collect</b>One pipeline per program, on public, licence-checked feeds. Each program reaches every layer its sources touch.</li>' +
+      '<li><b>Analyze</b>Each layer against its own baseline, then every layer read together in the COP.</li>' +
+      '<li><b>Publish</b>Daily pictures, warnings and forecasts, with sources, methods and a public scorecard.</li></ol>' +
       '<p class="oe-sec">Each plate is one layer, registered to the same ground. The left column groups the layers by kind; the right column shows doctrine’s grouping of the same layers. A tag sits on a program’s home layer, and the vertical threads show how tips travel across layers: ' +
       (phone.matches ? "tap" : "select") + ' any plate, tag or thread to inspect it.</p>';
   }
