@@ -189,6 +189,8 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .plist-fold[open] > summary::after { transform: rotate(-135deg); }
 .plist-fold > summary:hover { color: var(--acc); }
 .plist-n { font: 400 13px/1 var(--mono); color: var(--mut); }
+.plist-key { padding-top: 14px; font-size: 15px; }
+.plist-key a { color: var(--acc); }
 @media (prefers-reduced-motion: reduce) { .plist-fold > summary::after { transition: none; } }
 
 /* About and contact */
@@ -259,6 +261,8 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .tagging { padding-top: 56px; padding-bottom: 72px; }
 .tagging-lede { max-width: 44em; margin: 20px 0 32px; }
 .tagging-h { font: 500 1.6rem/1.2 var(--serif); margin: 40px 0 16px; }
+/* A link to a section stops below the fixed house bar, not under it. */
+.tagging-h[id], .doc h3[id] { scroll-margin-top: calc(var(--tic-house-h, 0px) + 16px); }
 /* Tables. On a phone most fit the screen and three stack (below). The two with a paragraph in most cells keep a width
    they can be read at, and scroll sideways inside their own focusable region. */
 .tagging-scroll { overflow-x: auto; }
@@ -299,6 +303,8 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
   #st-data tr > :nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
   [aria-label="The tags"] td:nth-child(3) { color: var(--mut); }
 }
+/* Live and Beta (tools/live-and-beta.html): two columns of plain text, which wrap at any width */
+.beta-table { margin: 8px 0 20px; }
 
 /* Status and Sources pages (site/status/status.js) */
 .st-sum { margin: 0 0 16px; }

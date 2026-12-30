@@ -103,6 +103,27 @@ test("the drawing's linked programs are the house bar's programs across the laye
   assert.deepEqual(drawn.sort(sort), bar.sort(sort), "keep PROGRAMS in oe/oe.js in step with tic-nav.js");
 });
 
+test("the drawing's legend has one entry for each label, each with its own mark", () => {
+  const legend = /<ul class="oe-legend"[\s\S]*?<\/ul>/.exec(INDEX)[0];
+  const rows = [...legend.matchAll(/<li><i class="oe-sdot k-([a-z]+)" aria-hidden="true"><\/i>([^<]+)<\/li>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows, [["live", "Live"], ["beta", "Beta"], ["dev", "In development"], ["plan", "Planned"], ["hot", "Unusual findings today"]]);
+  const css = read("site/oe/oe.css");
+  for (const [k] of rows) assert.ok(css.includes(`.k-${k} {`), `oe.css draws .k-${k}`);
+  for (const p of OE.PROGRAMS) assert.ok(rows.some(([k]) => k === (p.status === "planned" ? "plan" : p.status)), `${p.name}: ${p.status} is in the legend`);
+});
+
+test("the methods page defines Live and Beta, and says what is still open for every Beta program and no other", () => {
+  const own = read("tools/live-and-beta.html");
+  const page = read("site/methods/index.html");
+  assert.ok(page.includes(own), "site/methods/index.html carries tools/live-and-beta.html as written");
+  assert.ok(page.indexOf(own) < page.indexOf('id="watchfloor"'), "before the first card");
+  assert.equal((own.split("<table")[0].match(/<li><strong>/g) || []).length, 5, "five conditions");
+  const rows = [...own.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows.map((r) => r[0]), NAV.programs.filter((p) => p.status === "beta").map((p) => p.name), "in the menu's order");
+  for (const [name, line] of rows) assert.match(line, /^[A-Z].{20,}\.$/, `${name}: a whole sentence`);
+  assert.ok(INDEX.includes('<a href="/methods/#live-and-beta">What Live and Beta mean</a>'), "the home page's list links to it");
+});
+
 test("only live and beta programs are linked on the drawing, and each of them is", () => {
   for (const p of OE.PROGRAMS) {
     const out = p.status === "live" || p.status === "beta";

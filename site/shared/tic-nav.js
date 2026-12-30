@@ -1,10 +1,10 @@
-/*! tic-nav.js v2.6 · The Intelligence Company house bar: a link home and a Programs menu · canonical copy:
+/*! tic-nav.js v2.7 · The Intelligence Company house bar: a link home and a Programs menu · canonical copy:
  *  the hub's site/shared/tic-nav.js (copy into each site with tic-nav.css; keep the version line).
  *  SPDX-License-Identifier: MIT. Copyright (c) 2026 The Intelligence Company. MIT in every repository it is
  *  copied into, whatever that repository's own licence.
  *
- *  1 Nov 2026: every program site needs a link back to the home page, and a dropdown of all programs, each
- *  labelled with its primary layer or topic, with a fuller description on mouse-over.
+ *  Gives every program site a link back to the home page and a menu of all the programs, each labelled with its
+ *  primary layer or topic, with a fuller description on mouse-over.
  *
  *  Classic script, no dependencies, CSP-safe (DOM calls only: no inline styles, no HTML strings). Load it at the end
  *  of <body> or with `defer`. It puts the bar first in <body> (after the page's skip link, if <body> opens with one),
@@ -14,13 +14,11 @@
  *  this is site navigation. Keep PROGRAMS in step with the hub's oe/oe.js and product list.
  *    TicNav.mount(el?)   mounts the bar (done automatically once)
  *    TicNav.programs     the list below
- *  On the hub itself (v1.11, 14 Nov 2026: the Programs menu on theintelligence.company too), load it with
- *  data-home="here": the home link becomes plain text, since the reader is already home.
+ *  On the hub itself (since v1.11), load it with data-home="here": the home link becomes plain text, since the
+ *  reader is already home.
  *
- *  v1.12 (14 Nov 2026: "each page's header should freeze as the page scrolls down… If the user chooses to
- *  minimize the header bar, we should have a button for that, too, on the header"): the bar is fixed to the top of
- *  the window, with an empty spacer after it holding its place in the page, so it stays put whether it is first in
- *  <body> or inside #tic-nav. A button at its right end minimizes it to a small tab (the Programs button and a
+ *  v1.12 (14 Nov 2026): the bar is fixed to the top of the window, with an empty spacer after it holding its place
+ *  in the page, so it stays put whether it is first in <body> or inside #tic-nav. A button at its right end minimizes it to a small tab (the Programs button and a
  *  button to bring the bar back); the choice is kept like the time settings, in a cookie for the whole
  *  theintelligence.company domain (else localStorage), so it follows the visitor from site to site.
  *  While mounted, <html> has the class tic-house-on (and tic-house-minimized when minimized), and tic-nav.css sets
@@ -29,6 +27,8 @@
  *    TicNav.minimized()      true when the bar is minimized
  *    TicNav.minimize(bool)   minimizes (true) or restores (false) it, and remembers the choice
  *  v1.13 (15 Nov 2026): Wake (shipping through maritime chokepoints, beta) in the Programs menu.
+ *
+ *  v2.7 (30 Dec 2026): Vigil shows as Beta. The hub defines Live and Beta at /methods/#live-and-beta.
  *
  *  v2.6 (28 Dec 2026): the Programs menu lists only the programs whose findings COP shows. The Tools heading leaves.
  *
@@ -51,7 +51,7 @@
  *  v2.3.1 (25 Nov 2026): Verdict's menu entry links to its own address, verdict.theintelligence.company (the old
  *  github.io address redirects there).
  *
- *  v2.3 (24 Nov 2026: the Programs menu lists only the suite): PropertyCast and the Title 10 Field Guide leave
+ *  v2.3 (24 Nov 2026): PropertyCast and the Title 10 Field Guide leave
  *  the menu and "Other projects" goes; the hub groups its other work by category (Veterans, Experimental).
  *  data-menu="off" mounts the bar with its home link and no Programs menu, for pages on the domain that are not
  *  suite programs (PropertyCast, Title 10, Listening Post).
@@ -61,7 +61,7 @@
  *
  *  v2.1 (15 Nov 2026): Relief (humanitarian appeals and disease outbreaks, live) in the Programs menu, Human layer.
  *
- *  v2.0 (15 Nov 2026, from the suite design review): the menu groups programs by their home layer, in the hub
+ *  v2.0 (15 Nov 2026): the menu groups programs by their home layer, in the hub
  *  drawing's order (COP first as every layer, then Systems down to Land and maritime, then other tools); each item
  *  shows its topic under its layer's heading. COP's text says what COP is: every layer on one map, so places where
  *  more than one layer reports stand out (15 Nov 2026). The panel ends with "See it on COP", which opens COP
@@ -111,7 +111,7 @@
       label: "Human · humanitarian response",
       short: "Where the Red Cross and Red Crescent are asking for help, and where WHO is reporting outbreaks.",
       long: "Where the Red Cross and Red Crescent are asking for help, and where WHO is reporting outbreaks: IFRC GO appeals and WHO Disease Outbreak News, as they publish them. Measurements only. Updated every six hours." },
-    { id: "vigil", name: "Vigil", href: "https://vigil.theintelligence.company", status: "live", group: "layers", layer: "cyber",
+    { id: "vigil", name: "Vigil", href: "https://vigil.theintelligence.company", status: "beta", group: "layers", layer: "cyber",
       label: "Cyberspace · threat intelligence",
       short: "Ransomware, exploited vulnerabilities and threat indicators.",
       long: "Cyber threat intelligence that records why it believes things: ransomware groups and their leak-site claims, exploited vulnerabilities and advisories, and threat indicators, with the history and every judgment call kept." },
@@ -428,7 +428,7 @@
   }
 
   window.TicNav = {
-    version: "2.6", programs: PROGRAMS.slice(), mount: mount,
+    version: "2.7", programs: PROGRAMS.slice(), mount: mount,
     minimized: function () { return document.documentElement.classList.contains("tic-house-minimized"); },
     minimize: function (min) { if (setMini) setMini(min !== false, true); }
   };

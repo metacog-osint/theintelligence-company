@@ -116,7 +116,7 @@
       href: "https://relief.theintelligence.company", ask: "Where are the Red Cross and Red Crescent asking for help?",
       line: "Where the Red Cross and Red Crescent are asking for help, and where WHO is reporting outbreaks: IFRC GO appeals and WHO Disease Outbreak News, as they publish them. Measurements only." },
 
-    { id: "vigil", name: "Vigil", status: "live", home: "cyber", reach: ["systems", "human"], at: [914, 610],
+    { id: "vigil", name: "Vigil", status: "beta", home: "cyber", reach: ["systems", "human"], at: [914, 610],
       href: "https://vigil.theintelligence.company", ask: "Who is ransomware hitting?",
       line: "Cyber threat intelligence: ransomware groups and their victims, exploited vulnerabilities and advisories, with the history kept." },
     { id: "blackout", name: "Blackout", status: "beta", home: "cyber", reach: ["land", "systems", "human"], at: [690, 650],
@@ -226,8 +226,7 @@
       line: "Air, land, maritime and space. Doctrine adds factors that shape them all, such as weather, terrain and time: weather is drawn on the air plate and space weather on the space plate." }
   };
 
-  var STATUS = { live: "Live", beta: "Live, in beta", dev: "In development", planned: "Planned" };
-  var SHORT = { live: "Live", beta: "Beta", dev: "In development", planned: "Planned" };
+  var STATUS = { live: "Live", beta: "Beta", dev: "In development", planned: "Planned" };
   var FEEDS = { now: "Collected now", dev: "In development", planned: "Planned", research: "Researching" };
 
   // ---------------------------------------------------------------- helpers
@@ -243,14 +242,10 @@
     return p ? Number(p[3]) + " " + MONTHS[Number(p[2]) - 1] + " " + p[1] : "";
   }
   function n(x) { return Number(x).toLocaleString("en-US"); }
-  // A core program reads every layer; its status still decides how it is drawn. Only a planned core program gets the
-  // dashed "core" mark; a core program that is out (COP, beta since 31 Oct 2026) draws like any live or beta program.
-  function statusWords(p) { return (p.core ? SHORT[p.status] + ", core" : STATUS[p.status]) + (p.working ? ", working name" : ""); }
-  function kind(p) {
-    if (p.status === "live") return "live";
-    if (p.status === "beta" || p.status === "dev") return "dev";
-    return p.core ? "core" : "plan";
-  }
+  function statusWords(p) { return STATUS[p.status] + (p.working ? ", working name" : ""); }
+  // How a program is drawn: its status alone decides, one mark for each (the legend in index.html, the k- and chip-
+  // classes in oe.css).
+  function kind(p) { return p.status === "planned" ? "plan" : p.status; }
   function layersOf(p) { return p.core ? LK.slice() : [p.home].concat(p.reach || []); }
   function scopeBar(p) {
     var on = layersOf(p);
@@ -260,7 +255,7 @@
   }
   function layerChip(k) { return '<button type="button" class="oe-lchip c-' + k + '" data-layer="' + k + '">' + esc(L[k].short || L[k].name) + "</button>"; }
   function progChip(p) {
-    return '<button type="button" class="oe-pchip k-' + kind(p) + '" data-p="' + p.id + '"><i aria-hidden="true"></i>' + esc(p.name) + "</button>";
+    return '<button type="button" class="oe-pchip" data-p="' + p.id + '"><i class="oe-sdot k-' + kind(p) + '" aria-hidden="true"></i>' + esc(p.name) + "</button>";
   }
 
   // ---------------------------------------------------------------- drawing: program tags and thread hit targets
@@ -296,7 +291,10 @@
       g.appendChild(el("text", { "class": "ctx", x: tx, y: y + 4.6, "text-anchor": p.end ? "end" : "start" }, label));
     } else {
       g.appendChild(el("rect", { "class": "pill", x: x, y: y - 14, width: 26 + label.length * 8.6 + 14, height: 28, rx: 14 }));
-      g.appendChild(el("circle", { "class": "dot", cx: x + 14, cy: y, r: 4.5 }));
+      if (k === "beta") {   // a ring with its right half filled
+        g.appendChild(el("circle", { "class": "ring", cx: x + 14, cy: y, r: 4.5 }));
+        g.appendChild(el("path", { "class": "dot", d: "M" + (x + 14) + " " + (y - 4.5) + "a4.5 4.5 0 0 1 0 9z" }));
+      } else g.appendChild(el("circle", { "class": "dot", cx: x + 14, cy: y, r: 4.5 }));
       g.appendChild(el("text", { "class": "ctx", x: x + 26, y: y + 5.4 }, label));
     }
     chipG.appendChild(g);
@@ -464,15 +462,12 @@
       '<div class="oe-sec"><p class="oe-k">Layers</p><div class="oe-plist">' + Z.layers.map(layerChip).join("") + "</div></div>";
   }
   function allHTML() {
-    var groups = [["Live", function (p) { return p.status === "live" || p.status === "beta"; }],
-      ["In development", function (p) { return p.status === "dev"; }],
-      ["Planned", function (p) { return !p.core && p.status === "planned"; }],
-      ["Core, planned", function (p) { return p.core && p.status === "planned"; }]];
+    var groups = ["live", "beta", "dev", "planned"];
     return CLOSE + '<p class="oe-k">Every program</p><h3>Current and planned</h3>' + groups.map(function (g) {
-      var ps = PROGRAMS.filter(g[1]);
+      var ps = PROGRAMS.filter(function (p) { return p.status === g; });
       if (!ps.length) return "";
       ps.sort(function (a, b) { return LK.indexOf(a.home) - LK.indexOf(b.home); });
-      return '<div class="oe-sec"><p class="oe-k">' + g[0] + '</p><ul class="oe-all">' + ps.map(function (p) {
+      return '<div class="oe-sec"><p class="oe-k">' + STATUS[g] + '</p><ul class="oe-all">' + ps.map(function (p) {
         return '<li><button type="button" data-p="' + p.id + '"><i class="oe-sdot k-' + kind(p) + '" aria-hidden="true"></i><b>' + esc(p.name) + "</b>" +
           (p.working ? " <em>working name</em>" : "") + '<span class="oe-where">' + (p.core ? "Every layer" : esc(L[p.home].short || L[p.home].name)) + "</span></button></li>";
       }).join("") + "</ul></div>";
@@ -483,7 +478,7 @@
   var openGroup = null;   // the guide question that is open, if any (one at a time)
   function questionHTML(p) {
     return '<li><button type="button" class="oe-q" data-p="' + p.id + '"><span class="oe-qt">' + esc(p.ask) + "</span>" +
-      '<span class="oe-qm"><i class="oe-sdot k-' + kind(p) + '" aria-hidden="true"></i>' + esc(p.name) + " · " + esc(SHORT[p.status]) +
+      '<span class="oe-qm"><i class="oe-sdot k-' + kind(p) + '" aria-hidden="true"></i>' + esc(p.name) + " · " + esc(STATUS[p.status]) +
       (p.short_stat ? " · " + esc(p.short_stat) : "") + "</span>" + scopeBar(p) + "</button>" +
       (p.href ? '<a class="oe-open" href="' + esc(p.href) + '" target="_blank" rel="noopener" aria-describedby="newtab">Open <span aria-hidden="true">↗</span><span class="oe-sr"> ' + esc(p.name) + "</span></a>" : "") + "</li>";
   }
@@ -520,7 +515,7 @@
       return '<li><button type="button" class="oe-lrow" data-lrow="' + l.k + '" aria-pressed="false"><span class="c-' + l.k + '">' +
         esc(l.name) + "</span></button>" + (ps.length ? '<p class="oe-lprogs">' + ps.map(function (p) {
           return p.href ? '<a href="' + esc(p.href) + '" target="_blank" rel="noopener" aria-describedby="newtab">' + esc(p.name) +
-            ' <span aria-hidden="true">↗</span></a>' : "<span>" + esc(p.name) + ", " + esc(SHORT[p.status].toLowerCase()) + "</span>";
+            ' <span aria-hidden="true">↗</span></a>' : "<span>" + esc(p.name) + ", " + esc(STATUS[p.status].toLowerCase()) + "</span>";
         }).join('<span aria-hidden="true"> · </span>') + "</p>" : "") + "</li>";
     }).join("");
   }

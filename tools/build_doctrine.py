@@ -23,6 +23,9 @@ PAGES = [  # folder, kit file, short name, description
      "Where each requirement of the OWASP OSINT Verification Standard is met, and where it is not."),
 ]
 BY_FILE = {f: d for d, f, _, _ in PAGES}
+# The hub's own section on a kit page, put in before the page's first section heading, and how the source line then
+# names the rest of the page
+OWN = {"methods": ("live-and-beta.html", "The method cards on this page are")}
 # The page view counter (Cloudflare Web Analytics), last on every page
 COUNTER = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
            """data-cf-beacon='{"token": "b57ed2949a6842e5a45837b0b6f8aef2", "spa": false}'></script>""")
@@ -158,6 +161,12 @@ def main(kit):
         md = subprocess.run(["git", "-C", kit, "show", f"origin/main:docs/{source}"],
                             capture_output=True, check=True).stdout.decode("utf-8")
         title, body = convert(md)
+        built = "This page is"
+        if folder in OWN:
+            part, built = OWN[folder]
+            own = pathlib.Path(__file__).with_name(part).read_text(encoding="utf-8")
+            at = body.index("<h2")
+            body = body[:at] + own + body[at:]
         head = re.sub(r"<title>.*?</title>", f"<title>{name} · The Intelligence Company</title>", top)
         head = head.replace("theintelligence.company/sources/", f"theintelligence.company/{folder}/")
         head = re.sub(r'(<meta (?:name="|property="og:)description" content=")[^"]*', lambda m: m[1] + html.escape(desc), head)
@@ -169,7 +178,7 @@ def main(kit):
                 f'  <h1 class="section-h">{inline(title)}</h1>\n'
                 f'  <nav class="doc-nav" aria-label="Standards pages">{nav}</nav>\n'
                 f"{body}\n"
-                f'  <p class="doc-src">This page is built from <a href="{KIT_URL}docs/{source}"{NEWTAB}>'
+                f'  <p class="doc-src">{built} built from <a href="{KIT_URL}docs/{source}"{NEWTAB}>'
                 f"docs/{source}</a> in the public doctrine kit, commit <code>{commit}</code>.</p>\n"
                 f"</main>\n\n{foot}"
                 f"{COUNTER}\n</body>\n</html>\n")
