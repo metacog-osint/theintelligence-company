@@ -53,8 +53,8 @@ test("Status lists each checked page and each program COP reads, in words, with 
   try {
     assert.deepEqual(await rowsOf(t.page, "#st-pages"), [
       ["This site ↗", "Opened", "1.3 s"],
-      ["COP ↗", "Opened, with a warning: no .legend, but a map drew", "0.6 s"],
-      ["Elements ↗", "Opened: on the second try", "0.8 s"],
+      ["COP ↗", "The page opened. Its map drew, but a part the check looks for was missing.", "0.6 s"],
+      ["Elements ↗", "Opened on the second try", "0.8 s"],
       ["Vis ↗", "Failed: HTTP 503", ""],
     ], "the suite's pages only; the check's other work is not listed");
     const sum = await t.page.textContent("#st-pages .st-sum");

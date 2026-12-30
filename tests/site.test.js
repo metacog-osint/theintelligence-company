@@ -485,10 +485,13 @@ test("no hub page, link preview or manifest names a place for the company", () =
   for (const f of HUB_FILES) assert.ok(!namesPlace(read(`site/${f}`)), f);
 });
 
-test("the hub links only the suite: programs COP reads, COP itself and Verdict; other pages are unlisted", () => {
+test("the hub links only the suite, and the Dead Drop toolbox once on About; other pages are unlisted", () => {
   const unlisted = ["veterans/index.html", "experimental/index.html"];
+  const tools = /<div class="gloss-row"><dt>Tools<\/dt><dd><a href="https:\/\/deaddrop\.theintelligence\.company\/"/g;
+  assert.equal((read("site/about/index.html").match(tools) || []).length, 1, "About has one Tools row, for Dead Drop");
   for (const f of HUB_FILES.filter((x) => !unlisted.includes(x))) {
-    assert.doesNotMatch(read(`site/${f}`), /href="[^"]*(?:\/veterans\/|\/experimental\/|(?:deaddrop|propertycast|activation|listeningpost)\.)/, f);
+    const html = f === "about/index.html" ? read(`site/${f}`).replace(tools, "") : read(`site/${f}`);
+    assert.doesNotMatch(html, /href="[^"]*(?:\/veterans\/|\/experimental\/|(?:deaddrop|propertycast|activation|listeningpost)\.)/, f);
   }
   for (const f of [...unlisted, "veterans/veterans-day/index.html"]) assert.match(read(`site/${f}`), /<meta name="robots" content="noindex">/, f);
   assert.doesNotMatch(read("site/sitemap.xml"), /\/veterans\/|\/experimental\//);

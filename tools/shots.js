@@ -4,7 +4,6 @@
 //   node tools/shots.js cop-map      one page
 // Look at each image before committing it, and rewrite its alt text in site/index.html to match.
 // The alt text names the data day shown, so it changes with every capture.
-// Pages behind a sign-in (vigil-actors) are not captured here.
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -15,6 +14,7 @@ const PAGES = {
   "cop-map": "https://cop.theintelligence.company/",
   "noisefloor-today": "https://noisefloor.theintelligence.company/",
   "watchfloor-zones": "https://watchfloor.theintelligence.company/",
+  "vigil-home": "https://vigil.theintelligence.company/",
 };
 
 (async () => {

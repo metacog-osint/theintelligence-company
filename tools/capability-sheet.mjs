@@ -105,7 +105,7 @@ ${g.programs.map((p) => {
 <meta property="og:image" content="https://theintelligence.company/img/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit.">
+<meta property="og:image:alt" content="The Intelligence Company: open-source intelligence, from seabed to orbit. A drawing shows the layers that the programs watch, stacked from land and maritime at the bottom to systems at the top.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
@@ -190,8 +190,8 @@ ${standards.map((s) => `      <li><strong>${esc(s.rule)}.</strong> ${esc(s.text)
 <footer class="foot">
   <div class="wrap foot-inner">
     <p>&copy; 2026 Thomas Brummer · The Intelligence Company</p>
-    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>, under the AGPL-3.0 licence</p>
-    <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies. If you change the time settings or minimize the top bar, that choice stays in your browser.</p>
+    <p><a href="/about/">About</a> · <a href="/how-it-works/">How the programs work</a> · <a href="https://github.com/metacog-osint" target="_blank" rel="noopener" aria-describedby="newtab">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>. Most of it is under the AGPL-3.0 licence.</p>
+    <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies. If you change the time settings or minimize the top bar, your browser keeps that choice for up to a year in a cookie that the company's other sites also read.</p>
   </div>
 </footer>
 <p id="newtab" hidden>Opens in a new tab</p>
