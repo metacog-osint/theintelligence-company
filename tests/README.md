@@ -21,7 +21,7 @@ Checks for the hub site (`../site`), the house bar every program site carries, a
 | `veterans-engine.test.js` | The planner's route engine (`engine.js`) | Node only |
 | `veterans-roads.test.js` | The Map's route line (`roads.js`): splitting OSRM's answer into legs, one request a second, legs kept, failures and timeouts stay straight | Node only |
 | `veterans-map.test.js` | The planner's Map in Chromium with a stand-in OSRM: only store coordinates are sent (never a start point or GPS position), the road line replaces the straight one, offline fallback, colours in light and dark | Playwright |
-| `check-live.js` | The fifteen live feeds have every field the hub reads, and the pinned registry extract still matches the kit's current file (not a test; needs the internet). `--update-registry` rewrites the extract from the kit's `main` and records the commit | Node |
+| `check-live.js` | The eighteen live feeds have every field the hub reads, and the pinned registry extract still matches the kit's current file (not a test; needs the internet). `--update-registry` rewrites the extract from the kit's `main` and records the commit | Node |
 
 ## Run
 
@@ -29,7 +29,7 @@ Checks for the hub site (`../site`), the house bar every program site carries, a
 cd tests
 npm ci                              # once
 npx playwright install chromium     # once
-npm test                            # everything, about 40 s
+npm test                            # everything, about 2 minutes
 npm run test:static                 # the rules and serve.py only, no browser
 npm run check:live                  # the real feeds
 ```
