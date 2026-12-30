@@ -1,5 +1,5 @@
 // House rules for the hub site, checked from its files. No browser, no network, no packages: `node --test site.test.js`.
-// Each rule comes from CLAUDE.md; the test names say which.
+// Each test's name states its rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
