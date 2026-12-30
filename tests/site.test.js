@@ -547,3 +547,16 @@ test("the glossary page: one entry per id, and the ids other sites link to exist
   }
   assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
 });
+
+test("every page with a place for the time settings loads a script that mounts them", () => {
+  const files = readdirSync(SITE, { recursive: true }).map((f) => f.replaceAll("\\", "/"));
+  const mounts = new Set(files.filter((f) => f.endsWith(".js") && !f.startsWith("shared/") &&
+    readFileSync(path.join(SITE, f), "utf8").includes("mountSettings(")));
+  for (const f of files.filter((f) => f.endsWith(".html"))) {
+    const page = readFileSync(path.join(SITE, f), "utf8");
+    if (!page.includes('id="time-settings"')) continue;
+    const scripts = [...page.matchAll(/<script src="([^"]+)"/g)]
+      .map((m) => (m[1].startsWith("/") ? m[1].slice(1) : path.posix.join(path.posix.dirname(f), m[1])));
+    assert.ok(scripts.some((s) => mounts.has(s)), `${f}: no script mounts the time settings`);
+  }
+});
