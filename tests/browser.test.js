@@ -109,6 +109,15 @@ describe("Latest from the products", () => {
     } finally { await t.close(); }
   });
 
+  test("a place that COP names with no layer shows without empty brackets", async () => {
+    const summary = "Edging up: Zone Alpha (press reports of violence); Zone Beta (); Zone Gamma (GPS interference). Edging down: Zone Delta (). 9 other places steady.";
+    const t = await openHub(browser, site, "/", { feeds: { COP_DIRECTION: { json: { ...sample("COP_DIRECTION"), summary } } } });
+    try {
+      assert.equal(await textOf(t.page, "#latest-cop .latest-body"),
+        "Edging up: Zone Alpha (press reports of violence); Zone Beta; Zone Gamma (GPS interference). Edging down: Zone Delta. 9 other places steady.");
+    } finally { await t.close(); }
+  });
+
   test("with every feed down, the page keeps its static lines, shows no Updated times, and works", async () => {
     const down = Object.fromEntries(["NOISEFLOOR", "WATCHFLOOR", "VIGIL", "COP_HEALTH", "COP_DIRECTION", "ELEMENTS_FEED", "CORDON_FEED", "VERDICT_SCORES", "VIS_FEED", "BLACKOUT_FEED", "HEADWIND_FEED", "ORBIT_FEED", "LAUNCH_FEED", "UNDERTOW_FEED", "WAKE_FEED", "RELIEF_FEED", "SWX"].map((k) => [k, { abort: true }]));
     const t = await open("/", { feeds: down, allowFailedLoads: true });
