@@ -95,10 +95,11 @@ export const JOBS = [
   { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25], hours: [4, 5, 6, 7] },
   // Verdict's two daily jobs (17 Nov 2026). Its own crons (13:40, 14:15 UTC) fired 18:28 to 23:26 UTC on 8-16 Nov, so
   // the "forecasts due" reminder meant for 8:15 AM CST arrived mid-afternoon. The calendar sync goes first, at 13:20
-  // (after Cordon's 13:10 run), the due check 55 minutes later. Public repo, so free. Each has a gate job that skips a
-  // scheduled run within 12 hours of a successful one (Verdict 7210d45).
+  // (after Cordon's 13:10 run), the due check at 14:50. It was at 14:15 until January 2027, when it changed places with
+  // Noisefloor's Sea capture (below). Public repo, so free. Each has a gate job that skips a scheduled run within 12
+  // hours of a successful one (Verdict 7210d45).
   { repo: "metacog-osint/verdict", workflow: "calendar-sync.yml", ref: "main", minutes: [20], hours: [13] },
-  { repo: "metacog-osint/verdict", workflow: "due.yml", ref: "main", minutes: [15], hours: [14] },
+  { repo: "metacog-osint/verdict", workflow: "due.yml", ref: "main", minutes: [50], hours: [14] },
   // The ESA ionosphere nowcast capture, once an hour (17 Nov 2026). ESA keeps only the current nowcast, and the GitHub
   // cron's gaps of 6 to 10 hours (15-17 Nov) lost the hours between; the PC task that also captures it runs only
   // while the PC is on. :25 every hour but 04-07 (Noisefloor's ADS-B day job) and 08 and 20: :15 at 04, 05, 06,
@@ -116,15 +117,17 @@ export const JOBS = [
   { repo: "metacog-osint/wake", workflow: "update.yml", ref: "main", minutes: [55], hours: [4, 10, 16, 22] },
   // Noisefloor's Sea capture once an hour (7 Dec 2026, ideas#733): each run records about 10 minutes of the open AIS
   // feeds, and GitHub's own cron (:07) started it once in its first four days. No minute is free in every hour, so
-  // :15 in most hours and a free slot in the rest: :20 at 03, 05, 09 and 15, :30 at 04 and 06, :55 at 08, :50 at 14
-  // and 20 (14:50 is the only free slot that hour). sea.yml's concurrency group queues a start that meets a running
-  // capture. Public repo, so its minutes are free. Its own cron is the fallback.
+  // :15 in most hours and a free slot in the rest: :20 at 03, 05, 09 and 15, :30 at 04 and 06, :55 at 08, :50 at 20.
+  // 14 UTC has no free slot. Until January 2027 the capture started at 14:50 there. It now starts at 14:15, where
+  // Verdict's due check was, so that its sample is published by about 14:26, before a weekday reader at 14:35.
+  // sea.yml's concurrency group queues a start that meets a running capture. Public repo, so its minutes are free.
+  // Its own cron is the fallback.
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [15],
-    hours: [0, 1, 2, 7, 10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23] },
+    hours: [0, 1, 2, 7, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23] },
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [20], hours: [3, 5, 9, 15] },
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [30], hours: [4, 6] },
   { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [55], hours: [8] },
-  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [50], hours: [14, 20] },
+  { repo: "metacog-osint/noise-floor", workflow: "sea.yml", ref: "main", minutes: [50], hours: [20] },
   // Noisefloor's current space weather file (swx.yml, contract nf-swx/1): each start rebuilds and redeploys the site
   // with a fresh read of NOAA SWPC, and readers treat a file older than three hours as "no current reading". swx.yml
   // has no cron of its own, so these starts are its only clock. One start in each of 20 UTC hours: no minute is free
@@ -162,8 +165,8 @@ export function adsbDayFile(when) {
   return `https://github.com/metacog-osint/noise-floor/releases/download/pnt-data-${day.slice(0, 7)}/${day}.map.json`;
 }
 
-// Today's (UTC) radiosonde file: sonde.yml makes it, partial, from 13:30 UTC, and the PNT/SATCOM-SA cutoff reads it
-// at 15:05. Only its absence matters here: a partial file made after 13:30 is today's last until the next morning.
+// Today's (UTC) radiosonde file: sonde.yml makes it, partial, from 13:30 UTC, and a weekday reader takes it at about
+// 14:35. Only its absence matters here: a partial file made after 13:30 is today's last until the next morning.
 export function sondeDayFile(when) {
   return `https://github.com/metacog-osint/noise-floor/releases/download/sonde-data/${when.toISOString().slice(0, 10)}.sonde.json`;
 }
@@ -174,22 +177,27 @@ export function sondeDayFile(when) {
 export const LOOKS = [
   { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [25],
     hours: [8, 9, 10, 11, 12, 13, 14, 15, 16], file: adsbDayFile },
-  // Two more looks before the PNT/SATCOM-SA daily's 16:00 release, so that 14:00 to 16:00 has one about every half
-  // hour: 14:25, 15:00, 15:25 and 15:35.
-  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [0, 35], hours: [15], file: adsbDayFile },
-  // Today's radiosonde file before pntsa's 15:05 cutoff (ideas#1164). 14:15 leaves the 12Z flights (launched about
-  // 11:30) time to land: a flight heard in the last 20 minutes is left out as still in the air. A run takes 2 to 18
-  // minutes, so 14:40 is the second try that still lands before the cutoff. 13 and 14 UTC have no free job slot.
-  { repo: "metacog-osint/noise-floor", workflow: "sonde.yml", ref: "main", minutes: [15, 40], hours: [14],
+  // Two more looks, at 14:00 and 15:00, so that 13:25 to 15:25 has one about every half hour: 13:25, 14:00, 14:25,
+  // 15:00 and 15:25. Until January 2027 they were at 15:00 and 15:35. A day's build took 9 to 26 minutes in December
+  // 2026 (36 once), so a day found at 14:00 is usually published before a weekday reader at 14:35, and a day found at
+  // 14:25 is not.
+  { repo: "metacog-osint/noise-floor", workflow: "daily.yml", ref: "main", minutes: [0], hours: [14, 15], file: adsbDayFile },
+  // Today's radiosonde file for a weekday reader at 14:35 (ideas#1164). 14:15 leaves the 12Z flights (launched about
+  // 11:30) time to land: a flight heard in the last 20 minutes is left out as still in the air. A run takes about two
+  // minutes (18 and 35 in its first days, 16 and 17 Dec 2026), so 14:25 is the second try that still lands before the
+  // reader. It was at 14:40 until January 2027. sonde.yml's concurrency group makes a second start wait for a slow
+  // first run, and that start then ends in seconds. 13 and 14 UTC have no free job slot.
+  { repo: "metacog-osint/noise-floor", workflow: "sonde.yml", ref: "main", minutes: [15, 25], hours: [14],
     file: sondeDayFile },
 ];
 
 // Checks: nothing is started. At 16:55, half an hour after the last look (a day takes about 25 minutes to process), a
-// file still missing is reported to Healthchecks, like a failed start. At 14:55, ten minutes before pntsa's cutoff,
-// today's radiosonde file still missing is reported the same way.
+// file still missing is reported to Healthchecks, like a failed start. At 14:30, five minutes after the second look
+// and five before a weekday reader, today's radiosonde file still missing is reported the same way. That check was at
+// 14:55 until January 2027.
 export const CHECKS = [
   { name: "metacog-osint/noise-floor adsb.lol day", minutes: [55], hours: [16], file: adsbDayFile },
-  { name: "metacog-osint/noise-floor radiosonde day (today, for the 15:05 cutoff)", minutes: [55], hours: [14],
+  { name: "metacog-osint/noise-floor radiosonde day (today, due by 14:30)", minutes: [30], hours: [14],
     file: sondeDayFile },
 ];
 
