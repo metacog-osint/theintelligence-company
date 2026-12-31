@@ -128,7 +128,7 @@
       line: "Where GPS and other satellite navigation is jammed or spoofed, mapped every day from aircraft and ship position reports, with satellite and space-weather context." },
 
     { id: "fieldcast", name: "FieldCast", status: "dev", home: "space", reach: ["ems", "air", "land"], at: [610, 900],
-      ask: "Will space weather throw off GPS in the field?",
+      ask: "Which GPS satellites are out of service, and is space weather weakening HF radio?",
       line: "Lists the GPS satellites that are out of service and shows how much HF radio signal the upper atmosphere is absorbing." },
     { id: "orbit", name: "Orbit", status: "beta", home: "space", reach: ["ems", "land", "systems"], at: [862, 904],
       href: "https://orbit.theintelligence.company", ask: "What reached orbit, came down or changed in the satellite catalog?",
