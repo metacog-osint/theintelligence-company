@@ -72,7 +72,7 @@ test("Headwind runs every six hours, at :50 past 03, 09, 15 and 21 UTC", () => {
   assert.deepEqual(hw.minutes, [50]);
   assert.deepEqual(hw.hours, [3, 9, 15, 21]);
   assert.deepEqual(due(JOBS, at(50, 9)).map((j) => j.repo), ["metacog-osint/headwind"]);
-  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["sea.yml"]);   // 14:50 is Noisefloor's Sea capture since 7 Dec
+  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["due.yml"]);   // 14:50 is Verdict's due check since January 2027
 });
 
 test("Orbit runs every six hours, at :55 past 00, 06, 12 and 18 UTC", () => {
@@ -235,7 +235,7 @@ test("Noisefloor's COSMIC-2 day job runs at :50 from 04 to 13 UTC, except Headwi
   assert.deepEqual(nf.hours, [4, 5, 6, 7, 8, 10, 11, 12, 13]);
   assert.deepEqual(due(JOBS, at(50, 4)).map((j) => j.repo), ["metacog-osint/noise-floor"]);
   assert.deepEqual(due(JOBS, at(50, 9)).map((j) => j.repo), ["metacog-osint/headwind"]);
-  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["sea.yml"]);
+  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["due.yml"]);
 });
 
 test("Relief runs every six hours, at :00 past 02, 08, 14 and 20 UTC", () => {
@@ -267,13 +267,13 @@ test("Noisefloor's ADS-B day job runs at :25 from 04 to 07 UTC", () => {
   assert.ok(!due(JOBS, at(25, 8)).some((j) => j.workflow === "daily.yml"));
 });
 
-test("Verdict's calendar sync starts at 13:20 UTC and its due check at 14:15", () => {
+test("Verdict's calendar sync starts at 13:20 UTC and its due check at 14:50", () => {
   const sync = JOBS.find((j) => j.repo === "metacog-osint/verdict" && j.workflow === "calendar-sync.yml");
   const dueJob = JOBS.find((j) => j.repo === "metacog-osint/verdict" && j.workflow === "due.yml");
   assert.deepEqual([sync.ref, sync.minutes, sync.hours], ["main", [20], [13]]);
-  assert.deepEqual([dueJob.ref, dueJob.minutes, dueJob.hours], ["main", [15], [14]]);
+  assert.deepEqual([dueJob.ref, dueJob.minutes, dueJob.hours], ["main", [50], [14]]);
   assert.deepEqual(due(JOBS, at(20, 13)).map((j) => j.workflow), ["calendar-sync.yml"]);
-  assert.deepEqual(due(JOBS, at(15, 14)).map((j) => j.workflow), ["due.yml"]);
+  assert.deepEqual(due(JOBS, at(50, 14)).map((j) => j.workflow), ["due.yml"]);
 });
 
 test("Wake runs every six hours, at :55 past 04, 10, 16 and 22 UTC, an hour after Headwind", () => {
@@ -427,6 +427,8 @@ test("Noisefloor's Sea capture starts once in every UTC hour", () => {
     assert.equal(starts.length, 1, `hour ${h}: ${starts}`);
     assert.equal(due(JOBS, at(starts[0], h)).length, 1, `hour ${h} shares its slot`);
   }
+  // At 14 UTC it starts at :15 (at :50 until January 2027). A capture takes about 11 minutes and ends by about 14:26.
+  assert.deepEqual(due(JOBS, at(15, 14)).map((j) => j.workflow), ["sea.yml"]);
 });
 
 test("Noisefloor's nowcast starts every four hours at :55, in a slot nothing else has, and within its key's daily limit", () => {
@@ -468,7 +470,7 @@ test("the file watched is yesterday's UTC day in its month's release", () => {
   assert.equal(adsbDayFile(new Date("2027-01-01T16:55:00Z")), DAY("2026-12-31"));
 });
 
-test("looks for a late day run at :25 from 08 to 16 UTC, and also at 15:00 and 15:35", () => {
+test("looks for a late day run at :25 from 08 to 16 UTC, and also at 14:00 and 15:00", () => {
   const daily = LOOKS.filter((l) => l.workflow === "daily.yml");
   assert.ok(daily.every((l) => l.repo === "metacog-osint/noise-floor" && l.ref === "main" && l.file === adsbDayFile));
   const times = (list) => {
@@ -480,18 +482,18 @@ test("looks for a late day run at :25 from 08 to 16 UTC, and also at 15:00 and 1
   };
   assert.deepEqual(times(JOBS), ["4:25", "5:25", "6:25", "7:25"]);
   assert.deepEqual(times(daily),
-    ["8:25", "9:25", "10:25", "11:25", "12:25", "13:25", "14:25", "15:0", "15:25", "15:35", "16:25"]);
+    ["8:25", "9:25", "10:25", "11:25", "12:25", "13:25", "14:0", "14:25", "15:0", "15:25", "16:25"]);
 });
 
-test("today's radiosonde file: looks at 14:15 and 14:40, a check at 14:55, before pntsa's 15:05 cutoff", () => {
+test("today's radiosonde file: looks at 14:15 and 14:25, and a check at 14:30", () => {
   const sonde = LOOKS.filter((l) => l.workflow === "sonde.yml");
   assert.equal(sonde.length, 1);
   assert.equal(sonde[0].repo, "metacog-osint/noise-floor");
   const slots = [];
   for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 5) if (due(sonde, at(m, h)).length) slots.push(`${h}:${m}`);
-  assert.deepEqual(slots, ["14:15", "14:40"]);
+  assert.deepEqual(slots, ["14:15", "14:25"]);
   const check = CHECKS.find((c) => c.file === sondeDayFile);
-  assert.deepEqual([check.minutes, check.hours], [[55], [14]]);
+  assert.deepEqual([check.minutes, check.hours], [[30], [14]]);
   assert.equal(sondeDayFile(new Date("2026-12-18T14:15:00Z")),
     "https://github.com/metacog-osint/noise-floor/releases/download/sonde-data/2026-12-18.sonde.json");
   // yesterday is made whole in the morning, as a job
@@ -505,13 +507,13 @@ test("a sonde look starts the sonde job only while today's file is missing", asy
   assert.equal(missing.calls[0].url, sondeDayFile(at(15, 14)));
   assert.equal(missing.started().filter((c) => c.url.includes("/noise-floor/actions/workflows/sonde.yml/")).length, 1);
   const there = world(302);
-  await run(env, at(40, 14), [], there.fetcher);
+  await run(env, at(25, 14), [], there.fetcher);
   assert.equal(there.started().length, 0);
 });
 
-test("today's radiosonde file still missing at 14:55 is reported", async () => {
+test("today's radiosonde file still missing at 14:30 is reported", async () => {
   const w = world(404);
-  await assert.rejects(run(env, at(55, 14), [], w.fetcher, noSleep), /radiosonde day .*not published: .*sonde-data\/2026-11-0\d\.sonde\.json/);
+  await assert.rejects(run(env, at(30, 14), [], w.fetcher, noSleep), /radiosonde day .*not published: .*sonde-data\/2026-11-0\d\.sonde\.json/);
   assert.equal(w.started().length, 0);
   assert.equal(w.pings()[0].url, "https://hc.example/p/fail");
 });
