@@ -30,15 +30,17 @@ export const JOBS = [
   // COP every two hours. Its own "every two hours" cron fired only every 7 to 14 hours (5-6 Nov 2026). COP's repo is
   // private, so each run spends Actions minutes: 12 runs a day is about 600 of the free 2,000 a month.
   { repo: "metacog-osint/cop", workflow: "build.yml", ref: "main", minutes: [20], hours: EVEN_HOURS },
-  // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo (09:45 and 21:45 UTC). Its own cron (10:13 and
-  // 22:13) is the fallback; its gate skips a scheduled run within 6 hours of a successful build.
-  { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [45], hours: [9, 21] },
+  // Vis twice a day, after the 00Z and 12Z ensembles reach Open-Meteo, at about 10:10-10:35 and 22:10-22:30 UTC
+  // (10:50 and 23:00 UTC). Its own cron (11:13 and 23:13) is the fallback; its gate skips a scheduled run within
+  // 6 hours of a successful build.
+  { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [50], hours: [10] },
+  { repo: "metacog-osint/vis", workflow: "build.yml", ref: "main", minutes: [0], hours: [23] },
   // Vis's climate cache once a day: each run fills a few forecast points for the location pop-up, so a missed day
   // delays them all. 14:55 UTC is free at that hour (14:10, the workflow's own cron and fallback, is Cordon's).
   // The workflow resumes from its cache, so a second start only fills a few more points.
   { repo: "metacog-osint/vis", workflow: "climate.yml", ref: "main", minutes: [55], hours: [14] },
   // Blackout every four hours (12 Nov 2026). Private repo: 6 one-job runs a day is about 180 Actions minutes a month.
-  // Its own cron (every 6 h) is the fallback. :45 at 01, 05, 13 and 17; at 09 and 21, where :45 is Vis's, :15 and :20.
+  // Its own cron (every 6 h) is the fallback. :45 at 01, 05, 13 and 17; at 09 and 21, :15 and :20.
   { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [45], hours: [1, 5, 13, 17] },
   { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [15], hours: [9] },
   { repo: "metacog-osint/blackout", workflow: "update.yml", ref: "main", minutes: [20], hours: [21] },
@@ -77,10 +79,10 @@ export const JOBS = [
   // build slot (:20) and sits 40 minutes after it on the hours they share.
   { repo: "metacog-osint/cop", workflow: "watch.yml", ref: "main", minutes: [0], hours: [1, 4, 7, 10, 13, 16, 19, 22] },
   // Noisefloor's COSMIC-2 day job (15 Nov 2026, approved): UCAR posts the day's archive at about 04:35 UTC and the
-  // day's limb S4 file is due by 14:00 UTC, so :50 from 04 to 13 UTC, skipping 09:50 (Headwind's slot). Public repo,
+  // day's limb S4 file is due by 14:00 UTC, so :50 from 04 to 13 UTC, skipping 09:50 (Headwind's slot) and 10:50 (Vis's). Public repo,
   // so its minutes are free. Its own crons are the fallback; its gate skips a day already published, so extra starts
   // end in about a minute.
-  { repo: "metacog-osint/noise-floor", workflow: "cosmic2.yml", ref: "main", minutes: [50], hours: [4, 5, 6, 7, 8, 10, 11, 12, 13] },
+  { repo: "metacog-osint/noise-floor", workflow: "cosmic2.yml", ref: "main", minutes: [50], hours: [4, 5, 6, 7, 8, 11, 12, 13] },
   // Noisefloor's ground ROTI day job: BKG lists most IGS station files for day D by about 09:10 UTC on D+1 (one batch
   // came at 12:45 on 14 Nov 2026) and the day file is due by 14:00 UTC. From 09:00 the job publishes what is in, and a
   // later start remakes a day when a missing station turns up, so :30 from 09 to 13 UTC, then 16:30 and 22:30 for
