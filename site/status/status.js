@@ -25,13 +25,30 @@
     return h < 1 ? "Every " + Math.round(h * 60) + " min" : "Every " + (Math.round(h * 10) / 10) + " h";
   }
 
+  // What the check's warnings mean, in plain words. The check's own words stay in its record, which the page links.
+  var WARNINGS = [
+    [/no WebGL/, "The check's browser cannot draw this map, so the map was not checked."],
+    [/^feed:/, "Its subscription feed could not be read during the check."],
+    [/but a map drew/, "Its map drew, but a part the check looks for was missing."]
+  ];
+  // Each meaning once: the check can warn twice about one map.
+  function plainWarnings(warnings) {
+    var out = [];
+    (warnings || []).forEach(function (w) {
+      var known = WARNINGS.filter(function (k) { return k[0].test(w); })[0];
+      var text = known ? known[1] : "The check gave a warning, which is in its own record.";
+      if (out.indexOf(text) < 0) out.push(text);
+    });
+    return out;
+  }
+
   // One row per page the site check opened. A page that failed says why, in the check's own words.
   function checkRows(run, names) {
     return ((run && run.results) || []).map(function (r) {
-      var warned = (r.warnings || []).length > 0;
-      var result = !r.ok ? "Failed" : warned ? "Opened, with a warning" : "Opened";
-      var detail = (!r.ok ? r.problems || [] : r.warnings || []).join("; ");
-      if (r.ok && r.tries > 1) detail = (detail ? detail + "; " : "") + "on the second try";
+      var second = r.tries > 1 ? " on the second try" : "";
+      var notes = r.ok ? plainWarnings(r.warnings) : [];
+      var result = !r.ok ? "Failed" : notes.length ? ["The page opened" + second + "."].concat(notes).join(" ") : "Opened" + second;
+      var detail = r.ok ? "" : (r.problems || []).join("; ");
       return {
         id: r.id, name: (names && names[r.id]) || r.id, url: r.url, ok: !!r.ok, result: result, detail: detail,
         seconds: Number(r.load_ms) > 0 ? (r.load_ms / 1000).toFixed(1) + " s" : ""
@@ -192,7 +209,8 @@
       });
       fill("st-pages", [
         el("p", { class: "st-sum" }, [checkSummary(run) + " Checked ", when(run.finished_at), "." + checkNote(run)]),
-        table("Each page, as the site check last found it", ["Page", "Result", "Loaded in"], rows)
+        table("Each page, as the site check last found it", ["Page", "Result", "Loaded in"], rows),
+        el("p", {}, ["The check's own wording is in ", outLink(SITECHECK, "its public record"), "."])
       ]);
     }).catch(function () { /* the static line and its link stay */ });
     getJSON(SITECHECK_HISTORY).then(function (history) {

@@ -53,7 +53,7 @@ describe("Latest from the products", () => {
         body: sample("NOISEFLOOR").brief, topic: "GPS interference:" });
       // The topic T01 has the highest z, but topics never count as zones.
       assert.deepEqual(await latest(t.page, "watchfloor"), { meta: "Watchfloor · 6 Nov 2026",
-        body: "Zone Alpha drew 2.40 times its usual news coverage, the furthest above normal of any zone.", topic: "Conflict warning:" });
+        body: "Zone Alpha drew 2.40 times its usual news coverage, the furthest above normal of any zone.", topic: "Conflict news:" });
       assert.deepEqual(await latest(t.page, "vigil"), { meta: "Vigil · 6 Nov 2026", body: sample("VIGIL").brief, topic: "Cyber threats:" });
       assert.deepEqual(await latest(t.page, "cop"), { meta: "COP · 7 Nov 2026, 11:30 AM CST", // generated_at 17:30Z is an instant: shown in the viewer's zone, named
         body: sample("COP_DIRECTION").summary, topic: "Where concern is moving:" });
@@ -106,6 +106,15 @@ describe("Latest from the products", () => {
       assert.match(await textOf(t.page, "#oe-panel .oe-stat"), /Sample <b>brief<\/b>/);
       assert.equal(await t.page.locator("#injected").count(), 0, "no element was created from feed text");
       clean(t);
+    } finally { await t.close(); }
+  });
+
+  test("a place that COP names with no layer shows without empty brackets", async () => {
+    const summary = "Edging up: Zone Alpha (press reports of violence); Zone Beta (); Zone Gamma (GPS interference). Edging down: Zone Delta (). 9 other places steady.";
+    const t = await openHub(browser, site, "/", { feeds: { COP_DIRECTION: { json: { ...sample("COP_DIRECTION"), summary } } } });
+    try {
+      assert.equal(await textOf(t.page, "#latest-cop .latest-body"),
+        "Edging up: Zone Alpha (press reports of violence); Zone Beta; Zone Gamma (GPS interference). Edging down: Zone Delta. 9 other places steady.");
     } finally { await t.close(); }
   });
 

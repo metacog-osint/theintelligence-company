@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { launch } from "./lib/browser.js";
 import { startSite } from "./lib/server.js";
-import { NOW, offSite } from "./lib/feeds.js";
+import { COUNTER, NOW, fulfillCounter, offSite } from "./lib/feeds.js";
 import { DESKTOP, PHONE } from "./lib/hub.js";
 import { axe, describe as explain } from "./lib/axe.js";
 import { ROOT } from "./lib/source.js";
@@ -34,6 +34,7 @@ async function open(opts = {}) {
   });
   const strays = [];
   await context.route(offSite(site.url), (route) => {
+    if (route.request().url() === COUNTER) return fulfillCounter(route);
     const body = RECORDS[route.request().url()];
     if (body === undefined) { strays.push(route.request().url()); return route.abort(); }
     if (opts.fail) return route.abort();

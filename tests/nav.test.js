@@ -76,7 +76,7 @@ test("the menu lists every program in its group, opens in the same tab, and star
     assert.ok(items.every((i) => i.target === ""), "site navigation stays in the same tab");
     const vigil = NAV.programs.find((p) => p.id === "vigil");
     assert.equal(await t.page.locator(".tic-house-dname").textContent(), "Vigil");
-    assert.equal(await t.page.locator(".tic-house-dmeta").textContent(), vigil.label + " · Live · you are here");
+    assert.equal(await t.page.locator(".tic-house-dmeta").textContent(), vigil.label + " · Beta · you are here");
     assert.equal(await t.page.locator(".tic-house-dlong").textContent(), vigil.long);
   } finally { await t.close(); }
 });
@@ -404,7 +404,7 @@ test("v2.0: with data-health=\"on\", opening the menu reads COP's health once, w
     assert.equal(by.wake.words, " · no current data");
     assert.ok(!by.cop && !by.orbit && !by.propertycast, "no dot for a program COP's check doesn't cover");
     assert.equal(d.length, 8, "an id COP knows but the bar doesn't is ignored");
-    assert.match(await t.page.locator(".tic-house-dmeta").textContent(), /· Live · on time · you are here$/);
+    assert.match(await t.page.locator(".tic-house-dmeta").textContent(), /· Beta · on time · you are here$/);
     assert.match(await t.page.locator(".tic-house-fnote").textContent(), /^Dots: on time, running late or no current data, as COP's health check found \d+ (min|h|days) ago\.$/);
     await btn(t.page).click();
     await btn(t.page).click();

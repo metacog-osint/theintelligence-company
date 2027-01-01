@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { launch } from "./lib/browser.js";
 import { startSite } from "./lib/server.js";
-import { NOW, offSite } from "./lib/feeds.js";
+import { COUNTER, NOW, fulfillCounter, offSite } from "./lib/feeds.js";
 import { DESKTOP, PHONE } from "./lib/hub.js";
 import { axe, describe as explain } from "./lib/axe.js";
 import { ROOT } from "./lib/source.js";
@@ -32,6 +32,7 @@ async function open(pathname, opts = {}) {
   });
   const strays = [];
   await context.route(offSite(site.url), (route) => {
+    if (route.request().url() === COUNTER) return fulfillCounter(route);
     const body = RECORDS[route.request().url()];
     if (body === undefined) { strays.push(route.request().url()); return route.abort(); }
     if (opts.fail) return route.abort();
@@ -52,8 +53,8 @@ test("Status lists each checked page and each program COP reads, in words, with 
   try {
     assert.deepEqual(await rowsOf(t.page, "#st-pages"), [
       ["This site ↗", "Opened", "1.3 s"],
-      ["COP ↗", "Opened, with a warning: no .legend, but a map drew", "0.6 s"],
-      ["Elements ↗", "Opened: on the second try", "0.8 s"],
+      ["COP ↗", "The page opened. Its map drew, but a part the check looks for was missing.", "0.6 s"],
+      ["Elements ↗", "Opened on the second try", "0.8 s"],
       ["Vis ↗", "Failed: HTTP 503", ""],
     ], "the suite's pages only; the check's other work is not listed");
     const sum = await t.page.textContent("#st-pages .st-sum");

@@ -133,9 +133,12 @@
   getJSON(COP_DIRECTION).then(function (d) {
     // generated_at is an instant, not a data day: show it in the viewer's zone, named, and follow the Time setting.
     var iso = d.generated_at, ok = /^\d{4}-\d{2}-\d{2}/.test(iso || "");
+    // COP changes a place's word only after two days in a row read the same new one. On the first of those days no
+    // layer may have moved, and the place's brackets arrive empty.
+    var words = typeof d.summary === "string" ? d.summary.replace(/ \(\)/g, "") : "";
     function paintCop() {
       var when = !ok ? "" : T ? T.format(iso, { year: true }) : plainDay(iso);
-      setItem("latest-cop", "COP" + (when ? " · " + when : ""), d.summary);
+      setItem("latest-cop", "COP" + (when ? " · " + when : ""), words);
     }
     paintCop();
     if (T) T.onChange(paintCop);

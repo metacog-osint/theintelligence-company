@@ -1,5 +1,5 @@
 // House rules for the hub site, checked from its files. No browser, no network, no packages: `node --test site.test.js`.
-// Each rule comes from CLAUDE.md; the test names say which.
+// Each test's name states its rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -103,6 +103,29 @@ test("the drawing's linked programs are the house bar's programs across the laye
   assert.deepEqual(drawn.sort(sort), bar.sort(sort), "keep PROGRAMS in oe/oe.js in step with tic-nav.js");
 });
 
+test("the drawing's legend has one entry for each label, each with its own mark", () => {
+  const legend = /<ul class="oe-legend"[\s\S]*?<\/ul>/.exec(INDEX)[0];
+  const rows = [...legend.matchAll(/<li><i class="oe-sdot k-([a-z]+)" aria-hidden="true"><\/i>([^<]+)<\/li>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows, [["live", "Live"], ["beta", "Beta"], ["dev", "In development"], ["plan", "Planned"], ["hot", "Unusual findings today"]]);
+  const css = read("site/oe/oe.css");
+  for (const [k] of rows) assert.ok(css.includes(`.k-${k} {`), `oe.css draws .k-${k}`);
+  for (const p of OE.PROGRAMS) assert.ok(rows.some(([k]) => k === (p.status === "planned" ? "plan" : p.status)), `${p.name}: ${p.status} is in the legend`);
+});
+
+test("the methods page defines Live and Beta, and says what is still open for every Beta program and no other", () => {
+  // The build writes LF and a Windows checkout has CRLF, so line ends are left out of the comparison.
+  const lf = (p) => read(p).replace(/\r\n/g, "\n");
+  const own = lf("tools/live-and-beta.html");
+  const page = lf("site/methods/index.html");
+  assert.ok(page.includes(own), "site/methods/index.html carries tools/live-and-beta.html as written");
+  assert.ok(page.indexOf(own) < page.indexOf('id="watchfloor"'), "before the first card");
+  assert.equal((own.split("<table")[0].match(/<li><strong>/g) || []).length, 5, "five conditions");
+  const rows = [...own.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows.map((r) => r[0]), NAV.programs.filter((p) => p.status === "beta").map((p) => p.name), "in the menu's order");
+  for (const [name, line] of rows) assert.match(line, /^[A-Z].{20,}\.$/, `${name}: a whole sentence`);
+  assert.ok(INDEX.includes('<a href="/methods/#live-and-beta">What Live and Beta mean</a>'), "the home page's list links to it");
+});
+
 test("only live and beta programs are linked on the drawing, and each of them is", () => {
   for (const p of OE.PROGRAMS) {
     const out = p.status === "live" || p.status === "beta";
@@ -161,7 +184,7 @@ test('every "Updated … ago" that site.js sets has a row in the product list, a
 
 // ---------------------------------------------------------------- CSP: no inline code or styles
 
-test("pages have no inline scripts, styles or event handlers (the CSP allows only 'self')", () => {
+test("pages have no inline scripts, styles or event handlers (the CSP allows only 'self' and the page view counter)", () => {
   for (const [page, html] of Object.entries(HTML_PAGES)) {
     for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
       const attrs = m[1];
@@ -200,6 +223,7 @@ test("firebase.json's CSP stays strict, and connect-src lists exactly the origin
   }
   const listed = /connect-src ([^;]+)/.exec(csp)[1].split(/\s+/).filter((s) => s !== "'self'").sort();
   const fetched = new Set(Object.values(feedUrls()).map((u) => new URL(u).origin));
+  fetched.add("https://cloudflareinsights.com");   // where the page view counter reports (page-counter.test.js)
   for (const m of OE_JS.matchAll(/fetch\("(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
   for (const o of veteransOrigins()) fetched.add(o);
   for (const m of STATUS_JS.matchAll(/var [A-Z_]+ = "(https:\/\/[^"]+)"/g)) fetched.add(new URL(m[1]).origin);
@@ -264,7 +288,7 @@ test("the Status and Sources pages are linked from the footer, listed in the sit
     assert.ok(!/<script>(?!<\/)/.test(html) && !/\sstyle="/.test(html), `${dir}: no inline script or style under the CSP`);
     assert.ok(html.includes('<script src="/status/status.js"></script>'), `${dir}: loads status.js`);
     assert.match(footerOf(html), /&copy; 2026 Thomas Brummer · The Intelligence Company · Updated/, `${dir}: footer`);
-    assert.match(footerOf(html), /No analytics or tracking\./, `${dir}: the privacy line`);
+    assert.match(footerOf(html), /Page views are counted with Cloudflare Web Analytics, which sets no cookies\./, `${dir}: the privacy line`);
     for (const l of links(html).filter((l) => /^https:/.test(l.attrs.href))) {
       assert.equal(l.attrs.target, "_blank", `${dir}: ${l.attrs.href} opens a new tab`);
       assert.equal(l.attrs["aria-describedby"], "newtab", `${dir}: ${l.attrs.href} says so`);
@@ -463,10 +487,13 @@ test("no hub page, link preview or manifest names a place for the company", () =
   for (const f of HUB_FILES) assert.ok(!namesPlace(read(`site/${f}`)), f);
 });
 
-test("the hub links only the suite: programs COP reads, COP itself and Verdict; other pages are unlisted", () => {
+test("the hub links only the suite, and the Dead Drop toolbox once on About; other pages are unlisted", () => {
   const unlisted = ["veterans/index.html", "experimental/index.html"];
+  const tools = /<div class="gloss-row"><dt>Tools<\/dt><dd><a href="https:\/\/deaddrop\.theintelligence\.company\/"/g;
+  assert.equal((read("site/about/index.html").match(tools) || []).length, 1, "About has one Tools row, for Dead Drop");
   for (const f of HUB_FILES.filter((x) => !unlisted.includes(x))) {
-    assert.doesNotMatch(read(`site/${f}`), /href="[^"]*(?:\/veterans\/|\/experimental\/|(?:deaddrop|propertycast|activation|listeningpost)\.)/, f);
+    const html = f === "about/index.html" ? read(`site/${f}`).replace(tools, "") : read(`site/${f}`);
+    assert.doesNotMatch(html, /href="[^"]*(?:\/veterans\/|\/experimental\/|(?:deaddrop|propertycast|activation|listeningpost)\.)/, f);
   }
   for (const f of [...unlisted, "veterans/veterans-day/index.html"]) assert.match(read(`site/${f}`), /<meta name="robots" content="noindex">/, f);
   assert.doesNotMatch(read("site/sitemap.xml"), /\/veterans\/|\/experimental\//);
@@ -524,4 +551,17 @@ test("the glossary page: one entry per id, and the ids other sites link to exist
     assert.ok(ids.includes(id), `/glossary/#${id} has an entry`);
   }
   assert.match(read("site/sitemap.xml"), /<loc>https:\/\/theintelligence\.company\/glossary\/<\/loc>/);
+});
+
+test("every page with a place for the time settings loads a script that mounts them", () => {
+  const files = readdirSync(SITE, { recursive: true }).map((f) => f.replaceAll("\\", "/"));
+  const mounts = new Set(files.filter((f) => f.endsWith(".js") && !f.startsWith("shared/") &&
+    readFileSync(path.join(SITE, f), "utf8").includes("mountSettings(")));
+  for (const f of files.filter((f) => f.endsWith(".html"))) {
+    const page = readFileSync(path.join(SITE, f), "utf8");
+    if (!page.includes('id="time-settings"')) continue;
+    const scripts = [...page.matchAll(/<script src="([^"]+)"/g)]
+      .map((m) => (m[1].startsWith("/") ? m[1].slice(1) : path.posix.join(path.posix.dirname(f), m[1])));
+    assert.ok(scripts.some((s) => mounts.has(s)), `${f}: no script mounts the time settings`);
+  }
 });

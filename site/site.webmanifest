@@ -1,7 +1,7 @@
 {
   "name": "The Intelligence Company",
   "short_name": "Intelligence",
-  "description": "Open-source intelligence tools: conflict warning, GPS jamming and spoofing, cyber threats and verified forecasting.",
+  "description": "Open-source intelligence tools: conflict monitoring, GPS jamming and spoofing, cyber threats and scored forecasts.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

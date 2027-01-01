@@ -29,17 +29,29 @@ test("the script loads without a page and publishes its readers", () => {
   }
 });
 
-test("each checked page reads Opened, Opened with a warning, or Failed with the check's own reason", () => {
+test("each checked page reads Opened, what a warning means in plain words, or Failed with the check's own reason", () => {
   const rows = plain(S.checkRows(RUN, { hub: "This site", cop: "COP" }));
   assert.deepEqual(rows.map((r) => [r.name, r.result, r.detail, r.seconds]), [
     ["This site", "Opened", "", "1.3 s"],
-    ["COP", "Opened, with a warning", "no .legend, but a map drew; on the second try", "0.6 s"],
+    ["COP", "The page opened on the second try. Its map drew, but a part the check looks for was missing.", "", "0.6 s"],
     ["vis", "Failed", "HTTP 503; no house bar", ""],
   ]);
   assert.equal(S.checkSummary(RUN), "2 of 3 pages opened.");
   assert.equal(S.checkSummary({}), "", "nothing to say without a run");
   assert.equal(S.checkNote(RUN), " The count includes 1 page outside the suite, not listed here.");
   assert.equal(S.checkNote({ results: [] }), "", "no note when every counted page is listed");
+});
+
+test("a warning is given by its meaning, once, and an unknown one points to the check's record", () => {
+  const result = (r) => plain(S.checkRows({ results: [{ id: "x", ok: true, ...r }] }))[0].result;
+  const NO_GL = "but the check's browser has no WebGL";
+  assert.equal(result({ warnings: [`no .maplibregl-map, ${NO_GL}, so the map could not be judged`, `no .maplibregl-map (named by the page's data-sitecheck), ${NO_GL}`] }),
+    "The page opened. The check's browser cannot draw this map, so the map was not checked.");
+  assert.equal(result({ warnings: ["feed: /feeds/feed.xml did not load: The operation was aborted due to timeout"] }),
+    "The page opened. Its subscription feed could not be read during the check.");
+  assert.equal(result({ warnings: ["a warning written after this page"] }), "The page opened. The check gave a warning, which is in its own record.");
+  assert.equal(result({ tries: 2 }), "Opened on the second try");
+  assert.equal(result({ warnings: [] }), "Opened");
 });
 
 test("only the suite's pages are listed: the check's other work stays off the page", () => {

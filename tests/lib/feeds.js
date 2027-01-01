@@ -141,6 +141,7 @@ export async function routeFeeds(context, siteUrl, feeds = {}) {
   const byUrl = Object.fromEntries(Object.entries(URLS).map(([k, u]) => [u, k]));
   await context.route(offSite(siteUrl), async (route) => {
     const url = route.request().url();
+    if (url === COUNTER) return fulfillCounter(route);
     const name = byUrl[url.split("?")[0]];
     if (!name) { strays.push(url); return route.abort(); }
     const spec = feeds[name] || (HEAD_ONLY.includes(name)
@@ -158,6 +159,12 @@ export async function routeFeeds(context, siteUrl, feeds = {}) {
     return route.fulfill({ status: spec.status || 200, headers, body: spec.body || "" });
   });
   return strays;
+}
+
+// The page view counter's script. Tests answer it with an empty script, so a test run is never counted.
+export const COUNTER = "https://static.cloudflareinsights.com/beacon.min.js";
+export function fulfillCounter(route) {
+  return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "text/javascript", body: "" });
 }
 
 // Every URL except the local site's, for context.route. Playwright matches a pattern itself, so the page's own

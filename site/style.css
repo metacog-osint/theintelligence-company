@@ -22,7 +22,7 @@
   src: url("fonts/ibm-plex-mono-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02FF, U+1E00-1EFF; }
 
 :root {
-  --paper: #F7F5F0; --card: #FFFFFF; --ink: #14202E; --body: #3A4554; --mut: #555F6D; --rule: #D8D3C8;
+  --paper: #F7F5F0; --card: #FFFFFF; --ink: #14202E; --body: #3A4554; --mut: #555F6D; --rule: #D8D3C8; --edge: rgba(20, 32, 46, .3);
   --acc: #8F5509; --mark: #E3A83B; --live: #1E6B3A; --beta: #8A5A00;
   --btn: #14202E; --btn-ink: #F7F5F0; --focus: #1F4A8F;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
@@ -32,7 +32,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0F151E; --card: #161E2A; --ink: #E8ECF2; --body: #C3CBD6; --mut: #9AA5B5; --rule: #2A3546;
+    --paper: #0F151E; --card: #161E2A; --ink: #E8ECF2; --body: #C3CBD6; --mut: #9AA5B5; --rule: #2A3546; --edge: rgba(232, 236, 242, .28);
     --acc: #E3A83B; --live: #7FD49A; --beta: #F0C36B;
     --btn: #E8ECF2; --btn-ink: #0F151E; --focus: #94B6FF;
   }
@@ -85,9 +85,10 @@ nav a { text-decoration: none; padding: 10px 0; }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px;
-  align-items: start; padding-top: 72px; padding-bottom: 80px; }
+  align-items: start; padding-top: 56px; padding-bottom: 80px; }
 h1 { font: 500 clamp(2.6rem, 5.6vw, 4.75rem)/1.04 var(--serif); letter-spacing: -.02em; margin-bottom: 28px; }
 .lede { font-size: 20px; line-height: 1.55; color: var(--body); max-width: 34em; margin-bottom: 36px; }
+.keep { white-space: nowrap; }
 .byline { font-size: 16px; color: var(--body); max-width: 40em; margin: -8px 0 20px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--btn); color: var(--btn-ink);
@@ -103,7 +104,8 @@ h1 { font: 500 clamp(2.6rem, 5.6vw, 4.75rem)/1.04 var(--serif); letter-spacing: 
 .hv-hit { fill: var(--mark); }
 .hv-ring { fill: none; stroke: var(--mark); stroke-width: .22; opacity: .55; }
 @media (min-width: 960px) {
-  .hero { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  /* The text has the wider column, so the heading keeps to three lines and the button is on a 900 px screen. */
+  .hero { grid-template-columns: 1.15fr 1fr; column-gap: 48px; align-items: stretch; }
   .hero-main { display: flex; flex-direction: column; }
   .hero-map { display: block; position: relative; flex: 1 1 0; min-height: 150px; margin-top: 36px; }
   .hero-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -188,6 +190,8 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .plist-fold[open] > summary::after { transform: rotate(-135deg); }
 .plist-fold > summary:hover { color: var(--acc); }
 .plist-n { font: 400 13px/1 var(--mono); color: var(--mut); }
+.plist-key { padding-top: 14px; font-size: 15px; }
+.plist-key a { color: var(--acc); }
 @media (prefers-reduced-motion: reduce) { .plist-fold > summary::after { transition: none; } }
 
 /* About and contact */
@@ -215,6 +219,10 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .notfound .lede { margin-bottom: 8px; }
 .notfound .plist { margin-bottom: 40px; }
 
+/* The lists of projects outside the suite (/veterans/, /experimental/) */
+.category { padding-top: 56px; padding-bottom: 72px; }
+.category .plist + p { margin-top: 28px; }
+
 /* Footer: the house layer */
 .foot { border-top: 3px double var(--ink); }
 .foot-inner { padding-top: 26px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--mut); }
@@ -231,8 +239,9 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
   .brand { gap: 10px; }
   nav { flex-wrap: nowrap; width: 100%; justify-content: space-between; gap: 0 8px; font-size: 15px; }
   nav a { padding: 8px 0; }
-  .hero { padding-top: 48px; padding-bottom: 56px; gap: 40px; }
+  .hero { padding-top: 28px; padding-bottom: 56px; gap: 40px; }
   .lede { font-size: 18px; }
+  .hero .lede { margin-bottom: 28px; }
   .latest { padding: 22px 20px 6px; }
   .method { padding-top: 56px; padding-bottom: 56px; }
   .about { padding-top: 64px; padding-bottom: 64px; }
@@ -246,31 +255,77 @@ figcaption { margin-top: 10px; font: 400 13px/1.45 var(--mono); color: var(--mut
 .start-steps h3 { font-size: 19px; font-weight: 600; line-height: 1.35; margin-bottom: 6px; }
 .start-steps a, .start-aud a, .tagging-lede a { color: var(--acc); }
 .start-by { margin-bottom: 12px; }
+.start-aud + .start-by { margin-top: 32px; }
 .start-aud { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px 32px; }
 .start-aud a { display: inline-flex; align-items: center; min-height: 32px; }
 .plist-other { margin-top: 0; }
 .tagging { padding-top: 56px; padding-bottom: 72px; }
 .tagging-lede { max-width: 44em; margin: 20px 0 32px; }
 .tagging-h { font: 500 1.6rem/1.2 var(--serif); margin: 40px 0 16px; }
+/* A link to a section stops below the fixed house bar, not under it. */
+.tagging-h[id], .doc h3[id] { scroll-margin-top: calc(var(--tic-house-h, 0px) + 16px); }
+/* Tables. On a phone most fit the screen and three stack (below). The two with a paragraph in most cells keep a width
+   they can be read at, and scroll sideways inside their own focusable region. */
 .tagging-scroll { overflow-x: auto; }
-.tagging-table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15px; }
+.tagging-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+[aria-label$=": The nine standards"] > .tagging-table, [aria-label$=": Requirement by requirement"] > .tagging-table { min-width: 720px; }
 .tagging-table th, .tagging-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
 .tagging-table thead th { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mut); border-bottom-color: var(--ink); }
 .tagging-table tbody th { font-weight: 600; color: var(--ink); }
+.src .tagging-table td { overflow-wrap: anywhere; } /* a licence can be a bare address */
+.src .tagging-scroll:last-child tbody tr:last-child > * { border-bottom: 0; } /* the next program's rule closes the list */
+/* Where a table can be wider than the screen, a shadow marks each side that holds more of it. The paper-coloured layers
+   move with the table and cover the shadow at each end, so a table that fits shows none. */
+@media screen and (max-width: 767px) {
+  .tagging-scroll { background:
+    linear-gradient(90deg, var(--paper) 40%, transparent) 0 0 / 40px 100% no-repeat local,
+    linear-gradient(270deg, var(--paper) 40%, transparent) 100% 0 / 40px 100% no-repeat local,
+    linear-gradient(90deg, var(--edge), transparent) 0 0 / 18px 100% no-repeat scroll,
+    linear-gradient(270deg, var(--edge), transparent) 100% 0 / 18px 100% no-repeat scroll; }
+}
+/* On a phone the capability sheet, the tags and the status page's program table stack: the name and its state on one
+   line, the rest below. The header row is laid out the same way, so each heading stands where its values do. */
+@media screen and (max-width: 640px) {
+  /* The method cards' overview keeps its four columns, so its letters and gaps are a little smaller. */
+  [aria-label$=": one per program"] > .tagging-table { font-size: 14px; }
+  [aria-label$=": one per program"] > .tagging-table th, [aria-label$=": one per program"] > .tagging-table td { padding-right: 8px; }
+  .tagging-table tr > :last-child { padding-right: 0; }
+  .src .tagging-table { table-layout: fixed; }
+  .src .tagging-table th { overflow-wrap: anywhere; }
+  .cap-table, #st-data .tagging-table, [aria-label="The tags"] > .tagging-table,
+  .cap-table > *, #st-data .tagging-table > *, [aria-label="The tags"] > .tagging-table > * { display: block; }
+  .cap-table tr, #st-data tr, [aria-label="The tags"] tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 18px;
+    padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .cap-table tr > *, #st-data tr > *, [aria-label="The tags"] tr > * { grid-column: 1 / -1; padding: 0; border: 0; }
+  .cap-table thead tr, #st-data thead tr, [aria-label="The tags"] thead tr, .cap-table .cap-layer { border-bottom-color: var(--ink); }
+  .cap-table .cap-layer { padding: 0; }
+  .cap-table tr > :first-child:not([colspan]), #st-data tr > :first-child, [aria-label="The tags"] tr > :first-child { grid-area: 1 / 1 / 2 / 3; }
+  .cap-table tr > :nth-child(5), #st-data tr > :nth-child(2), [aria-label="The tags"] tr > :nth-child(4) { grid-area: 1 / 3; }
+  .cap-table tr > :nth-child(3) { grid-area: 3 / 1; }
+  .cap-table tr > :nth-child(4) { grid-area: 3 / 2 / 4 / 4; }
+  #st-data tr > :nth-child(3) { grid-area: 2 / 1; }
+  #st-data tr > :nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+  [aria-label="The tags"] td:nth-child(3) { color: var(--mut); }
+}
+/* Live and Beta (tools/live-and-beta.html): two columns of plain text, which wrap at any width */
+.beta-table { margin: 8px 0 20px; }
 
 /* Status and Sources pages (site/status/status.js) */
 .st-sum { margin: 0 0 16px; }
+#st-pages .tagging-scroll + p { margin: 12px 0 0; }
 .st-sub { margin: 28px 0 10px; }
 .st-cap { text-align: left; caption-side: top; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .st-bad { font-weight: 600; color: var(--ink); }
 .tagging .points a, .src a, .st-sum a, #st-pages a, #st-history a, #st-data a, #st-data + p a { color: var(--acc); }
-.src { border-top: 1px solid var(--rule); }
+.src { border-top: 1px solid var(--rule); padding-bottom: 24px; }
+.src-live > :last-child { margin-bottom: 0; }
 .doc p, .doc ul, .doc ol, .doc blockquote { max-width: 52em; margin-bottom: 14px; }
 .doc ul, .doc ol { padding-left: 1.3em; }
 .doc h3 { margin: 24px 0 10px; }
 .doc a { color: var(--acc); }
 .doc p, .doc li { overflow-wrap: anywhere; }
 .doc code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.doc .tagging-table td > code { overflow-wrap: break-word; } /* a column stays as wide as its longest name; a linked file path may still break */
 .doc pre { overflow-x: auto; margin-bottom: 14px; }
 .doc .tagging-scroll { margin: 8px 0 20px; }
 .doc .doc-nav { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 18px; margin: 18px 0 24px; }
